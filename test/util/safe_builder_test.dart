@@ -123,25 +123,83 @@ void main() {
       expect(find.text('custom boom'), findsOneWidget);
     });
 
-    testWidgets(
-      'finishes for a Future<void>',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(
-          FieldTestApp(
-            child: SafeFutureBuilder<void>(
-              future: Future<void>.value(),
-              builder: (BuildContext context, _, ConnectionState state) =>
-                  const Text('done'),
-            ),
+    testWidgets('finishes for a Future<void>', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        FieldTestApp(
+          child: SafeFutureBuilder<void>(
+            future: Future<void>.value(),
+            builder: (BuildContext context, _, ConnectionState state) =>
+                const Text('done'),
           ),
-        );
-        await tester.pump();
+        ),
+      );
+      await tester.pump();
 
-        expect(find.text('done'), findsOneWidget);
-      },
-      // B10: hasData is false for a Future<void>, so it waits forever.
-      skip: true,
-    );
+      expect(find.text('done'), findsOneWidget);
+    });
+  });
+
+  group('B10: done without data', () {
+    testWidgets('Future<String?> completing with null calls the builder', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        FieldTestApp(
+          child: SafeFutureBuilder<String?>(
+            future: Future<String?>.value(),
+            builder: (BuildContext context, String? data, _) =>
+                Text('data: ${data ?? 'null'}'),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('data: null'), findsOneWidget);
+    });
+
+    testWidgets('a nullable stream closed without events calls the builder', (
+      WidgetTester tester,
+    ) async {
+      final StreamController<String?> controller = StreamController<String?>();
+
+      await tester.pumpWidget(
+        FieldTestApp(
+          child: SafeStreamBuilder<String?>(
+            stream: controller.stream,
+            builder: (BuildContext context, String? data, _) =>
+                Text('data: ${data ?? 'null'}'),
+          ),
+        ),
+      );
+
+      await controller.close();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('data: null'), findsOneWidget);
+    });
+
+    testWidgets('a non-nullable stream closed without events keeps waiting', (
+      WidgetTester tester,
+    ) async {
+      final StreamController<String> controller = StreamController<String>();
+
+      await tester.pumpWidget(
+        FieldTestApp(
+          child: SafeStreamBuilder<String>(
+            stream: controller.stream,
+            builder: _data,
+          ),
+        ),
+      );
+
+      await controller.close();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(WaitingMessage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('SilentFutureBuilder', () {

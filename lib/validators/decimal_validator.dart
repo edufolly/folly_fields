@@ -33,8 +33,8 @@ class DecimalValidator extends AbstractValidator<Decimal> {
   String? format(Decimal? decimal) {
     if (decimal == null) return null;
 
-    List<String> parts = decimal.doubleValue
-        .toStringAsFixed(precision)
+    List<String> parts = decimal
+        .toString()
         .replaceAll('.', '')
         .replaceAll('-', '')
         .split('')
@@ -52,7 +52,7 @@ class DecimalValidator extends AbstractValidator<Decimal> {
       parts.insert(pos, thousandSeparator);
     }
 
-    if (decimal.doubleValue < 0) {
+    if (decimal.bigIntValue.isNegative) {
       parts.add('-');
     }
 
@@ -85,9 +85,16 @@ class DecimalValidator extends AbstractValidator<Decimal> {
       decimalPart = decimalPart.substring(0, precision);
     }
 
-    String str = '${isNegative ? '-' : ''}$integerPart.$decimalPart';
+    final String digits =
+        (integerPart.isEmpty ? '0' : integerPart) +
+        decimalPart.padRight(precision, '0').substring(0, precision);
 
-    return Decimal(precision: precision, doubleValue: double.parse(str));
+    final BigInt scaled = BigInt.parse(digits);
+
+    return Decimal(
+      precision: precision,
+      bigIntValue: isNegative ? -scaled : scaled,
+    );
   }
 
   @override
