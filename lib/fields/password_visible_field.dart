@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/extensions/string_extension.dart';
+import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PasswordVisibleField extends ResponsiveStateful {
@@ -9,13 +12,21 @@ class PasswordVisibleField extends ResponsiveStateful {
   final Widget? labelWidget;
   final TextEditingController? controller;
   final TextInputType? keyboard;
+
+  /// Validates a non-empty value. [required] is checked first, so this
+  /// validator never sees an empty value.
   final String? Function(String? value)? validator;
   final List<TextInputFormatter>? inputFormatter;
   final TextAlign textAlign;
   final int? maxLength;
+
+  /// Receives the password, or null when empty if [emptyIsNull] is true. Not
+  /// called when disabled.
   final void Function(String? value)? onSaved;
   final bool enabled;
   final AutovalidateMode autoValidateMode;
+
+  /// Called on every change with the same value [onSaved] would receive.
   final ValueChanged<String?>? onChanged;
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
@@ -39,6 +50,10 @@ class PasswordVisibleField extends ResponsiveStateful {
   final Widget? prefixIcon;
   final bool emptyIsNull;
   final void Function()? onTap;
+
+  /// Whether the field must not be empty or blank. Checked before
+  /// [validator]; a non-required empty field is valid.
+  final bool required;
 
   const PasswordVisibleField({
     this.labelPrefix,
@@ -76,6 +91,7 @@ class PasswordVisibleField extends ResponsiveStateful {
     this.prefixIcon,
     this.emptyIsNull = true,
     this.onTap,
+    this.required = true,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,
@@ -115,34 +131,26 @@ class _PasswordToggleFieldState extends State<PasswordVisibleField> {
     return ValueListenableBuilder<bool?>(
       valueListenable: obscuredNotifier,
       builder: (BuildContext context, bool? value, _) {
-        InputDecoration effectiveDecoration =
-            (widget.decoration ??
-                    InputDecoration(
-                      prefix: widget.prefix,
-                      prefixIcon: widget.prefixIcon,
-                      label: widget.labelWidget,
-                      labelText: <String?>[
-                        widget.labelPrefix,
-                        widget.label,
-                      ].nonNulls.join(' - '),
-                      border: const OutlineInputBorder(),
-                      counterText: widget.counterText,
-                      enabled: widget.enabled,
-                      filled: widget.filled,
-                      fillColor: widget.fillColor,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          value ?? true
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                        ),
-                        onPressed: () => obscuredNotifier.value =
-                            !(obscuredNotifier.value ?? true),
-                      ),
-                      hintText: widget.hintText,
-                      contentPadding: widget.contentPadding,
-                    ))
-                .applyDefaults(Theme.of(context).inputDecorationTheme);
+        InputDecoration effectiveDecoration = follyInputDecoration(
+          context,
+          decoration: widget.decoration,
+          labelPrefix: widget.labelPrefix,
+          label: widget.label,
+          labelWidget: widget.labelWidget,
+          prefix: widget.prefix,
+          prefixIcon: widget.prefixIcon,
+          counterText: widget.counterText,
+          enabled: widget.enabled,
+          filled: widget.filled,
+          fillColor: widget.fillColor,
+          hintText: widget.hintText,
+          contentPadding: widget.contentPadding,
+          suffixIcon: IconButton(
+            icon: Icon(value ?? true ? Icons.visibility : Icons.visibility_off),
+            onPressed: () =>
+                obscuredNotifier.value = !(obscuredNotifier.value ?? true),
+          ),
+        );
 
         return Padding(
           padding: widget.padding,
@@ -150,9 +158,7 @@ class _PasswordToggleFieldState extends State<PasswordVisibleField> {
             controller: widget.controller,
             keyboardType: widget.keyboard,
             decoration: effectiveDecoration,
-            validator: widget.enabled && isNotNull(widget.validator)
-                ? _internalValidator
-                : null,
+            validator: widget.enabled ? _internalValidator : null,
             obscureText: value ?? true,
             inputFormatters: widget.inputFormatter,
             textAlign: widget.textAlign,
@@ -162,7 +168,7 @@ class _PasswordToggleFieldState extends State<PasswordVisibleField> {
                 : null,
             enabled: widget.enabled,
             autovalidateMode: widget.autoValidateMode,
-            onChanged: widget.onChanged,
+            onChanged: isNotNull(widget.onChanged) ? _internalOnChanged : null,
             focusNode: widget.focusNode,
             textInputAction: widget.textInputAction,
             onFieldSubmitted: widget.onFieldSubmitted,
@@ -183,8 +189,16 @@ class _PasswordToggleFieldState extends State<PasswordVisibleField> {
   String? _realValue(String value) =>
       (widget.emptyIsNull && value.isEmpty) ? null : value;
 
-  String? _internalValidator(String? value) =>
-      widget.validator?.call(value?.let(_realValue));
+  String? _internalValidator(String? value) {
+    if (isNullOrBlank(value)) {
+      return widget.required ? FollyMessages.current.fieldRequired : null;
+    }
+
+    return widget.validator?.call(value?.let(_realValue));
+  }
+
+  void _internalOnChanged(String value) =>
+      widget.onChanged?.call(_realValue(value));
 
   void _internalOnSave(String? value) =>
       widget.onSaved?.call(value?.let(_realValue));

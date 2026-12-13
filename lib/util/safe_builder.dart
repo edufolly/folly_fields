@@ -86,7 +86,7 @@ class SafeFutureBuilder<T> extends StatelessWidget {
               child;
         }
 
-        if (snapshot.hasData) {
+        if (_hasValue(snapshot)) {
           return builder(context, snapshot.data as T, snapshot.connectionState);
         }
 
@@ -182,7 +182,7 @@ class SafeStreamBuilder<T> extends StatelessWidget {
               child;
         }
 
-        if (snapshot.hasData) {
+        if (_hasValue(snapshot)) {
           return builder(context, snapshot.data as T, snapshot.connectionState);
         }
 
@@ -195,3 +195,10 @@ class SafeStreamBuilder<T> extends StatelessWidget {
     );
   }
 }
+
+/// Whether the builder can be called: there is data, or the future or stream
+/// is done and [T] accepts null (such as `void` or `String?`), so a
+/// `Future<void>` or a null result does not wait forever.
+bool _hasValue<T>(AsyncSnapshot<T> snapshot) =>
+    snapshot.hasData ||
+    (snapshot.connectionState == ConnectionState.done && null is T);

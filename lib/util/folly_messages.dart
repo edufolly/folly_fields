@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// Signature of a function that picks one message of [FollyMessages].
 typedef FollyMessageGetter = String Function(FollyMessages messages);
@@ -18,8 +19,8 @@ typedef FollyMessageGetter = String Function(FollyMessages messages);
 @immutable
 class FollyMessages {
   // Fields
-  /// Default message of ValidatorField.
-  final String valueInvalid;
+  /// Default message of a required field left empty.
+  final String fieldRequired;
 
   /// Invalid or empty CEP.
   final String cepRequired;
@@ -94,6 +95,9 @@ class FollyMessages {
   /// Heading of the opacity slider.
   final String colorPickerOpacity;
 
+  /// Button of the color picker dialog that clears the field.
+  final String colorPickerClear;
+
   // Widgets
   /// Default message of CircularWaiting and WaitingMessage.
   final String waiting;
@@ -163,8 +167,14 @@ class FollyMessages {
   // Validators
   final String colorInvalid;
 
+  final String decimalInvalid;
+
+  final String integerInvalid;
+
+  final String durationInvalid;
+
   const FollyMessages({
-    required this.valueInvalid,
+    required this.fieldRequired,
     required this.cepRequired,
     required this.cestRequired,
     required this.cnaeRequired,
@@ -189,6 +199,7 @@ class FollyMessages {
     required this.colorPickerWheel,
     required this.colorPickerShade,
     required this.colorPickerOpacity,
+    required this.colorPickerClear,
     required this.waiting,
     required this.errorDefault,
     required this.dialogTitle,
@@ -219,11 +230,14 @@ class FollyMessages {
     required this.dateTimeInvalid,
     required this.dateTimePartsInvalid,
     required this.colorInvalid,
+    required this.decimalInvalid,
+    required this.integerInvalid,
+    required this.durationInvalid,
   });
 
   /// Brazilian Portuguese messages, the default.
   static const FollyMessages ptBR = FollyMessages(
-    valueInvalid: 'Valor inválido.',
+    fieldRequired: 'Campo obrigatório.',
     cepRequired: 'Informe o CEP.',
     cestRequired: 'Informe o CEST.',
     cnaeRequired: 'Informe o CNAE.',
@@ -248,6 +262,7 @@ class FollyMessages {
     colorPickerWheel: 'Livre',
     colorPickerShade: 'Tonalidade',
     colorPickerOpacity: 'Opacidade',
+    colorPickerClear: 'Limpar',
     waiting: 'Aguarde...',
     errorDefault: 'Ocorreu um erro.',
     dialogTitle: 'Atenção',
@@ -278,11 +293,14 @@ class FollyMessages {
     dateTimeInvalid: 'Data e hora inválidas.',
     dateTimePartsInvalid: 'Informe a data e a hora.',
     colorInvalid: 'Cor inválida.',
+    decimalInvalid: 'Valor decimal inválido.',
+    integerInvalid: 'Número inteiro inválido.',
+    durationInvalid: 'Duração inválida.',
   );
 
   /// English messages.
   static const FollyMessages en = FollyMessages(
-    valueInvalid: 'Invalid value.',
+    fieldRequired: 'This field is required.',
     cepRequired: 'Enter the ZIP code.',
     cestRequired: 'Enter the CEST.',
     cnaeRequired: 'Enter the CNAE.',
@@ -307,6 +325,7 @@ class FollyMessages {
     colorPickerWheel: 'Wheel',
     colorPickerShade: 'Shade',
     colorPickerOpacity: 'Opacity',
+    colorPickerClear: 'Clear',
     waiting: 'Please wait...',
     errorDefault: 'An error occurred.',
     dialogTitle: 'Attention',
@@ -337,6 +356,9 @@ class FollyMessages {
     dateTimeInvalid: 'Invalid date and time.',
     dateTimePartsInvalid: 'Enter the date and the time.',
     colorInvalid: 'Invalid color.',
+    decimalInvalid: 'Invalid decimal value.',
+    integerInvalid: 'Invalid integer.',
+    durationInvalid: 'Invalid duration.',
   );
 
   /// Messages used where there is no [BuildContext].
@@ -354,7 +376,7 @@ class FollyMessages {
       Localizations.of<FollyMessages>(context, FollyMessages) ?? current;
 
   FollyMessages copyWith({
-    String? valueInvalid,
+    String? fieldRequired,
     String? cepRequired,
     String? cestRequired,
     String? cnaeRequired,
@@ -379,6 +401,7 @@ class FollyMessages {
     String? colorPickerWheel,
     String? colorPickerShade,
     String? colorPickerOpacity,
+    String? colorPickerClear,
     String? waiting,
     String? errorDefault,
     String? dialogTitle,
@@ -409,8 +432,11 @@ class FollyMessages {
     String? dateTimeInvalid,
     String? dateTimePartsInvalid,
     String? colorInvalid,
+    String? decimalInvalid,
+    String? integerInvalid,
+    String? durationInvalid,
   }) => FollyMessages(
-    valueInvalid: valueInvalid ?? this.valueInvalid,
+    fieldRequired: fieldRequired ?? this.fieldRequired,
     cepRequired: cepRequired ?? this.cepRequired,
     cestRequired: cestRequired ?? this.cestRequired,
     cnaeRequired: cnaeRequired ?? this.cnaeRequired,
@@ -438,6 +464,7 @@ class FollyMessages {
     colorPickerWheel: colorPickerWheel ?? this.colorPickerWheel,
     colorPickerShade: colorPickerShade ?? this.colorPickerShade,
     colorPickerOpacity: colorPickerOpacity ?? this.colorPickerOpacity,
+    colorPickerClear: colorPickerClear ?? this.colorPickerClear,
     waiting: waiting ?? this.waiting,
     errorDefault: errorDefault ?? this.errorDefault,
     dialogTitle: dialogTitle ?? this.dialogTitle,
@@ -468,11 +495,14 @@ class FollyMessages {
     dateTimeInvalid: dateTimeInvalid ?? this.dateTimeInvalid,
     dateTimePartsInvalid: dateTimePartsInvalid ?? this.dateTimePartsInvalid,
     colorInvalid: colorInvalid ?? this.colorInvalid,
+    decimalInvalid: decimalInvalid ?? this.decimalInvalid,
+    integerInvalid: integerInvalid ?? this.integerInvalid,
+    durationInvalid: durationInvalid ?? this.durationInvalid,
   );
 
   /// Every message by its name.
   Map<String, String> toMap() => <String, String>{
-    'valueInvalid': valueInvalid,
+    'fieldRequired': fieldRequired,
     'cepRequired': cepRequired,
     'cestRequired': cestRequired,
     'cnaeRequired': cnaeRequired,
@@ -497,6 +527,7 @@ class FollyMessages {
     'colorPickerWheel': colorPickerWheel,
     'colorPickerShade': colorPickerShade,
     'colorPickerOpacity': colorPickerOpacity,
+    'colorPickerClear': colorPickerClear,
     'waiting': waiting,
     'errorDefault': errorDefault,
     'dialogTitle': dialogTitle,
@@ -527,6 +558,9 @@ class FollyMessages {
     'dateTimeInvalid': dateTimeInvalid,
     'dateTimePartsInvalid': dateTimePartsInvalid,
     'colorInvalid': colorInvalid,
+    'decimalInvalid': decimalInvalid,
+    'integerInvalid': integerInvalid,
+    'durationInvalid': durationInvalid,
   };
 
   @override
@@ -542,7 +576,8 @@ class FollyMessages {
 ///
 /// A language without messages keeps [FollyMessages.current]. Every load
 /// also sets [FollyMessages.current], so code without a [BuildContext] shows
-/// the same language as the widgets.
+/// the same language as the widgets, and [Intl.defaultLocale], so dates are
+/// parsed and formatted in the language of the app.
 class FollyMessagesDelegate extends LocalizationsDelegate<FollyMessages> {
   final Map<String, FollyMessages> messages;
 
@@ -562,6 +597,7 @@ class FollyMessagesDelegate extends LocalizationsDelegate<FollyMessages> {
         messages[locale.languageCode] ?? FollyMessages.current;
 
     FollyMessages.current = loaded;
+    Intl.defaultLocale = Intl.canonicalizedLocale(locale.toString());
 
     return SynchronousFuture<FollyMessages>(loaded);
   }

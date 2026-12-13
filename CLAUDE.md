@@ -54,11 +54,19 @@ A dependency that still imports `flutter/material.dart` will not see the app's `
 
 ## Architecture
 
-**Validators** (`lib/validators/`): `AbstractValidator<T>` defines `format`, `strip`, `isValid`, `keyboard` and optional `inputFormatters`; `AbstractParser<T>` adds `parse` and `valid`. Almost every concrete validator extends `AbstractParserValidator<T>` (both at once). Masks are built with `MaskTextInputFormatter` (`lib/util/`).
+**Validators** (`lib/validators/`): one type, `AbstractValidator<T>`, with `format` (value → text), `strip` (text without mask), `parse` (text → value, null when empty or invalid), `valid` (the error message from `FollyMessages`, or null) and `isValid` (derived), plus `keyboard` and `inputFormatters`. Text validators (CPF, CEP...) extend `AbstractStringValidator` and only implement `isValid` and `invalidMessage`. Masks use `MaskTextInputFormatter` (`lib/util/`), which re-syncs from `oldValue` on every edit, so a new instance or text set from code is safe; `ChangeMask` picks between two masks by how many chars fit.
 
 **Controllers** (`lib/controllers/`): `ValidatorEditingController<T>` is a `TextEditingController` that holds a validator; its `data` getter/setter converts between the text and the typed value. Typed fields have their own subclass (date, time, decimal, color...).
 
-**Fields** (`lib/fields/`) come in three families:
+**Fields** (`lib/fields/`) share these rules (the "Comportamento padrão" decisions):
+- `required` exists in every field and defaults to `true`; "required" means "has a value" (a `BoolField` always does). It is checked before the user's `validator`.
+- A user `validator` **replaces** the field's built-in rule (CPF digits, e-mail format...), but never the conversion of typed fields: date/time/color/decimal text must parse first, and the validator receives a valid value or null. To add a rule on top of the built-in one, call the validator inside, e.g. `CpfValidator().valid(value)`.
+- `onChanged` and `onSaved` receive the typed value (text fields: the text without mask), and empty becomes null. Disabled fields neither validate nor save.
+- Every field builds its `InputDecoration` with `follyInputDecoration` (`lib/fields/folly_input_decoration.dart`).
+- Picker fields keep the value on cancel (`clearOnCancel` defaults to false) and show a clear "×" when `clearable` (defaults to `!required`).
+- Stateful fields handle a swapped controller/focusNode in `didUpdateWidget` through `swapNotifier` (`lib/responsive/responsive_form_field.dart`).
+
+They come in three families:
 1. `ValidatorField` (extends `StringField`): text fields driven by an `AbstractValidator<String>`. `CpfField`, `CepField`, `PhoneField` etc. are thin subclasses that only pass a validator, a default `validatorMessage` and a `maxLength`.
 2. `BaseStatefulField<T, C extends ValidatorEditingController<T?>>`: typed text fields with a suffix button. Subclasses implement `createController` and `selectData` (which opens a picker: `DateField`, `TimeField`, `DateTimeField`, `ColorField`...).
 3. `ResponsiveFormField<T>` (a `FormField`): non-text fields such as `BoolField`, `DropdownField`, `ChoiceChipField`, `IconDataField` and `ListField`.
@@ -67,7 +75,7 @@ Every field constructor forwards a long list of `super.` parameters; when adding
 
 **Responsive layout** (`lib/responsive/`): fields and helpers mix in `Responsive`, which exposes `sizeExtraSmall` ... `sizeExtraLarge` (columns out of 12, each falling back to the next size) and `minHeight`. `ResponsiveGrid` / `ResponsiveBuilder` lay children out by the current breakpoint. New widgets meant for a grid extend `ResponsiveStateless` / `ResponsiveStateful` or `ResponsiveFormField` and forward the size parameters.
 
-**Messages** (`lib/util/folly_messages.dart`, `lib/util/folly_format.dart`): every user-facing string is a field of `FollyMessages`, with `ptBR` (default) and `en` instances. Messages are sprintf templates with positional arguments (`%1$s`) and are filled by `follyFormat`, which returns the template untouched when there are no arguments. Widgets read `FollyMessages.of(context)`; code without a context (validators, `FollyValidators`, `FollyUtils`, field validator closures) reads `FollyMessages.current`, which `FollyMessages.delegate` updates whenever it loads a locale. Message parameters on constructors and static helpers (`validatorMessage`, `msg`, `title`...) are nullable overrides; `ValidatorField` subclasses pick their default with `validatorMessageOf: (FollyMessages m) => m.someKey`. To add a message, add the field, both translations, `copyWith` and `toMap` entries; `test/util/folly_messages_test.dart` checks that every template formats in both languages with the same arguments.
+**Messages** (`lib/util/folly_messages.dart`, `lib/util/folly_format.dart`): every user-facing string is a field of `FollyMessages`, with `ptBR` (default) and `en` instances. Messages are sprintf templates with positional arguments (`%1$s`) and are filled by `follyFormat`, which returns the template untouched when there are no arguments. Widgets read `FollyMessages.of(context)`; code without a context (validators, `FollyValidators`, `FollyUtils`, field validator closures) reads `FollyMessages.current`, which `FollyMessages.delegate` updates whenever it loads a locale. Message parameters on constructors and static helpers (`validatorMessage`, `msg`, `title`...) are nullable overrides; The default message of a text validator comes from its `invalidMessage`. `FollyMessages.delegate` also sets `Intl.defaultLocale`, so dates follow the app's language. To add a message, add the field, both translations, `copyWith` and `toMap` entries; `test/util/folly_messages_test.dart` checks that every template formats in both languages with the same arguments.
 
 ## Example app conventions
 
@@ -75,4 +83,4 @@ Each demo in `example/lib/main.dart` is wrapped in a `CodeLink` with a tag, and 
 
 ## Tests
 
-`test/` mirrors `lib/` and is mostly validators, utilities and extensions. Many tests generate input combinations with `test/cartesian_product_helper.dart`, which is why the case count is so high. Widget tests live in `test/fields/` and pump fields inside `FieldTestApp` (`test/fields/field_test_app.dart`), a `material_ui` `MaterialApp` with pt-BR localizations.
+`test/` mirrors `lib/` and is mostly validators, utilities and extensions. Many tests generate input combinations with `test/cartesian_product_helper.dart`, which is why the case count is so high. Widget tests live in `test/fields/` and pump fields inside `FieldTestApp` (`test/fields/field_test_app.dart`), a `material_ui` `MaterialApp` with the `FollyMessages` delegate and pt-BR (or a given) locale. `test/fields/behavior_test.dart` runs each shared field rule against all 32 fields: a new field must be added there.

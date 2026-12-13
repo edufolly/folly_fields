@@ -24,6 +24,7 @@ class DecimalField
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -42,7 +43,8 @@ class DecimalField
     super.suffixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -56,10 +58,7 @@ class DecimalField
   @override
   DecimalEditingController createController(Decimal? value) =>
       DecimalEditingController(
-        Decimal(
-          precision: value?.precision ?? defaultPrecision,
-          doubleValue: value?.doubleValue ?? 0,
-        ),
+        value ?? Decimal(precision: defaultPrecision),
         decimalSeparator: decimalSeparator,
         thousandSeparator: thousandSeparator,
       );

@@ -2,9 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/util/decimal.dart';
 import 'package:folly_fields/util/decimal_text_formatter.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class DecimalValidator extends AbstractParserValidator<Decimal> {
+class DecimalValidator extends AbstractValidator<Decimal> {
   final int precision;
   final String decimalSeparator;
   final String thousandSeparator;
@@ -32,8 +33,8 @@ class DecimalValidator extends AbstractParserValidator<Decimal> {
   String? format(Decimal? decimal) {
     if (decimal == null) return null;
 
-    List<String> parts = decimal.doubleValue
-        .toStringAsFixed(precision)
+    List<String> parts = decimal
+        .toString()
         .replaceAll('.', '')
         .replaceAll('-', '')
         .split('')
@@ -51,15 +52,12 @@ class DecimalValidator extends AbstractParserValidator<Decimal> {
       parts.insert(pos, thousandSeparator);
     }
 
-    if (decimal.doubleValue < 0) {
+    if (decimal.bigIntValue.isNegative) {
       parts.add('-');
     }
 
     return parts.reversed.join();
   }
-
-  @override
-  bool isValid(String? decimal) => valid(decimal) == null;
 
   @override
   Decimal? parse(String? value) {
@@ -87,11 +85,21 @@ class DecimalValidator extends AbstractParserValidator<Decimal> {
       decimalPart = decimalPart.substring(0, precision);
     }
 
-    String str = '${isNegative ? '-' : ''}$integerPart.$decimalPart';
+    final String digits =
+        (integerPart.isEmpty ? '0' : integerPart) +
+        decimalPart.padRight(precision, '0').substring(0, precision);
 
-    return Decimal(precision: precision, doubleValue: double.parse(str));
+    final BigInt scaled = BigInt.parse(digits);
+
+    return Decimal(
+      precision: precision,
+      bigIntValue: isNegative ? -scaled : scaled,
+    );
   }
 
   @override
-  String? valid(String? value) => null;
+  String? valid(String? value) =>
+      value == null || value.trim().isEmpty || parse(value) != null
+      ? null
+      : FollyMessages.current.decimalInvalid;
 }

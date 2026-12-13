@@ -2,7 +2,16 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 
+/// Applies a mask, such as `###.###.###-##`, to the text of a field.
+///
+/// The formatter keeps the unmasked text of the last value it produced. When
+/// the field text changes without passing through it (an initial value, a
+/// controller update, a new formatter after a rebuild), it rebuilds that
+/// state from the old value before applying the edit.
 class MaskTextInputFormatter implements TextInputFormatter {
+  static final RegExp _digit = RegExp('[0-9]');
+  static final RegExp _nonDigit = RegExp('[^0-9]');
+
   String _mask = '';
   List<String> _maskChars = <String>[];
   Map<String, RegExp> _maskFilter = <String, RegExp>{};
@@ -21,9 +30,7 @@ class MaskTextInputFormatter implements TextInputFormatter {
   }) {
     updateMask(
       mask: mask,
-      filter:
-          filter ??
-          <String, RegExp>{'#': RegExp('[0-9]'), 'A': RegExp('[^0-9]')},
+      filter: filter ?? <String, RegExp>{'#': _digit, 'A': _nonDigit},
     );
 
     formatEditUpdate(
@@ -86,7 +93,109 @@ class MaskTextInputFormatter implements TextInputFormatter {
 
     _lastNewValue = newValue;
 
+    // When the old text does not follow the mask (e.g. raw digits), the edit
+    // cannot be mapped to it: mask the new text as a whole.
+    if (!_sync(oldValue.text)) return _maskWhole(newValue);
+
     return _lastResValue = _format(oldValue, newValue);
+  }
+
+  /// Masks the whole text of [newValue], keeping the cursor after the same
+  /// unmasked char.
+  TextEditingValue _maskWhole(TextEditingValue newValue) {
+    TextSelection selection = newValue.selection;
+    int offset = _rebuild(
+      newValue.text,
+      selection.isValid ? selection.extentOffset : newValue.text.length,
+    );
+
+    _lastNewValue = newValue;
+
+    return _lastResValue = TextEditingValue(
+      text: _resultTextMasked,
+      selection: TextSelection.collapsed(
+        offset: offset,
+        affinity: selection.affinity,
+      ),
+    );
+  }
+
+  /// Changes the mask without touching the state.
+  void _useMask(String mask) {
+    if (mask == _mask) return;
+    _mask = mask;
+    _calcMaskLength();
+  }
+
+  /// Makes the state match [text], the text before an edit.
+  ///
+  /// Returns false when [text] is not a masked text (the state then holds
+  /// its masked version).
+  bool _sync(String text) {
+    if (_mask.isEmpty || text == _resultTextMasked) return true;
+
+    _rebuild(text);
+
+    return text == _resultTextMasked;
+  }
+
+  /// Rebuilds the state from [text], masked or not, and returns the masked
+  /// offset for [offset], an offset in [text].
+  ///
+  /// Walks [text] and the mask together: a char equal to the current mask
+  /// separator is consumed as that separator; any other char fills the next
+  /// mask slot when the slot filter accepts it, or is dropped.
+  int _rebuild(String text, [int offset = 0]) {
+    _resultTextArray.clear();
+    _lastResValue = null;
+
+    String mask = _mask;
+    int maskPos = 0;
+    int slotsBeforeOffset = 0;
+
+    for (int pos = 0; pos < text.length && maskPos < mask.length; pos++) {
+      String char = text[pos];
+
+      while (maskPos < mask.length &&
+          !_maskChars.contains(mask[maskPos]) &&
+          mask[maskPos] != char) {
+        maskPos++;
+      }
+
+      if (maskPos >= mask.length) break;
+
+      if (!_maskChars.contains(mask[maskPos])) {
+        // The char is the separator itself.
+        maskPos++;
+        continue;
+      }
+
+      if (_maskFilter[mask[maskPos]]!.hasMatch(char)) {
+        _resultTextArray.insert(_resultTextArray.length, char);
+        maskPos++;
+        if (pos < offset) slotsBeforeOffset++;
+      }
+    }
+
+    StringBuffer masked = StringBuffer();
+    int filled = 0;
+    int maskedOffset = 0;
+
+    for (int pos = 0; pos < mask.length; pos++) {
+      if (filled >= _resultTextArray.length) break;
+
+      if (_maskChars.contains(mask[pos])) {
+        masked.write(_resultTextArray[filled]);
+        filled++;
+        if (filled == slotsBeforeOffset) maskedOffset = masked.length;
+      } else {
+        masked.write(mask[pos]);
+      }
+    }
+
+    _resultTextMasked = masked.toString();
+
+    return maskedOffset;
   }
 
   TextEditingValue _format(
@@ -337,24 +446,85 @@ class ChangeMask extends MaskTextInputFormatter {
        ),
        super(mask: firstMask);
 
+  /// True while [updateMask] re-masks the text, so [formatEditUpdate] does
+  /// not pick a mask again in the middle of the switch.
+  bool _switching = false;
+
+  @override
+  TextEditingValue updateMask({String mask = '', Map<String, RegExp>? filter}) {
+    _switching = true;
+
+    try {
+      return super.updateMask(mask: mask, filter: filter);
+    } finally {
+      _switching = false;
+    }
+  }
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    int oldLength = oldValue.text.length;
-    int newLength = newValue.text.length;
+    if (_switching) return super.formatEditUpdate(oldValue, newValue);
+
+    if (oldValue.text != getMaskedText() && !_syncAnyMask(oldValue.text)) {
+      // The old text follows neither mask (e.g. raw digits): pick the mask
+      // by the number of chars of the new text and mask it as a whole.
+      _useMask(secondMask);
+      _rebuild(newValue.text);
+      _useMask(
+        getUnmaskedText().length > _slots(firstMask) ? secondMask : firstMask,
+      );
+
+      return _maskWhole(newValue);
+    }
 
     TextEditingValue value = oldValue;
 
-    if (oldLength == firstMask.length && newLength == firstMask.length + 1) {
-      value = updateMask(mask: secondMask);
-    }
+    // Pick the mask by how many chars of the new text fit a slot, so a whole
+    // value pasted at once uses the right mask, not only one typed char by
+    // char across the boundary.
+    final String wanted = _accepted(newValue.text) > _slots(firstMask)
+        ? secondMask
+        : firstMask;
 
-    if (oldLength == firstMask.length + 1 && newLength == firstMask.length) {
-      value = updateMask(mask: firstMask);
-    }
+    if (wanted != _mask) value = updateMask(mask: wanted);
 
     return super.formatEditUpdate(value, newValue);
+  }
+
+  /// Rebuilds the state from [text], a text changed outside the formatter,
+  /// with the mask it follows. Returns false when it follows neither mask.
+  bool _syncAnyMask(String text) {
+    for (final String mask in <String>[
+      _mask,
+      if (_mask == firstMask) secondMask else firstMask,
+    ]) {
+      _useMask(mask);
+      if (_sync(text)) return true;
+    }
+
+    return false;
+  }
+
+  /// The number of chars that [mask] holds.
+  int _slots(String mask) => mask.split('').where(_maskChars.contains).length;
+
+  /// How many chars of [text] fit a slot of [firstMask] or [secondMask].
+  int _accepted(String text) {
+    final List<RegExp> filters =
+        <String>{...firstMask.split(''), ...secondMask.split('')}
+            .where(_maskChars.contains)
+            .map((String char) => _maskFilter[char]!)
+            .toList();
+
+    return text
+        .split('')
+        .where(
+          (String char) =>
+              filters.any((RegExp filter) => filter.hasMatch(char)),
+        )
+        .length;
   }
 }

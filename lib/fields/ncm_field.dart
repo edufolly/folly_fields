@@ -1,5 +1,4 @@
 import 'package:folly_fields/fields/validator_field.dart';
-import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/ncm_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +22,7 @@ class NcmField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.required,
@@ -55,7 +54,6 @@ class NcmField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
-         validatorMessageOf: (FollyMessages m) => m.ncmRequired,
          abstractValidator: ncmValidator ?? NcmValidator(),
          maxLength: 10,
          textCapitalization: TextCapitalization.none,

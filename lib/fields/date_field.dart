@@ -7,7 +7,9 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
   final DatePickerMode initialDatePickerMode;
   final DateTime? firstDate;
   final DateTime? lastDate;
-  final String locale;
+
+  /// The locale of the date format. Null uses the current `intl` locale.
+  final String? locale;
   final String dateFormat;
   final String mask;
 
@@ -16,7 +18,7 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
     this.initialDatePickerMode = DatePickerMode.day,
     this.firstDate,
     this.lastDate,
-    this.locale = 'pt_br',
+    this.locale,
     this.dateFormat = 'dd/MM/yyyy',
     this.mask = 'B#/D#/####',
     super.suffixIconData = Icons.calendar_today,
@@ -30,6 +32,7 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -46,7 +49,8 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
     super.prefixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -70,12 +74,24 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
   Future<DateTime?> selectData({
     required BuildContext context,
     required DateEditingController controller,
-  }) => showDatePicker(
-    context: context,
-    initialDate: controller.data ?? DateTime.now(),
-    firstDate: firstDate ?? DateTime(1900),
-    lastDate: lastDate ?? DateTime(2100),
-    initialEntryMode: initialEntryMode,
-    initialDatePickerMode: initialDatePickerMode,
-  );
+  }) {
+    final DateTime first = firstDate ?? DateTime(1900);
+    final DateTime last = lastDate ?? DateTime(2100);
+
+    return showDatePicker(
+      context: context,
+      initialDate: clampDate(controller.data ?? DateTime.now(), first, last),
+      firstDate: first,
+      lastDate: last,
+      initialEntryMode: initialEntryMode,
+      initialDatePickerMode: initialDatePickerMode,
+    );
+  }
+}
+
+/// [value] limited to the range from [first] to [last].
+DateTime clampDate(DateTime value, DateTime first, DateTime last) {
+  if (value.isBefore(first)) return first;
+  if (value.isAfter(last)) return last;
+  return value;
 }

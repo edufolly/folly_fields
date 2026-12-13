@@ -2,10 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
-import 'package:folly_fields/util/folly_messages.dart';
+import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/credit_card_number_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The number of a credit card, with the mask of its detected type.
+///
+/// [onSaved] and [onChanged] receive the digits, or null when empty.
+/// [required] is checked first; a [validator] replaces the built-in rule for
+/// non-empty values.
 class CreditCardNumberField extends ResponsiveStateful {
   final String? labelPrefix;
   final String? label;
@@ -43,6 +48,7 @@ class CreditCardNumberField extends ResponsiveStateful {
   final String? validatorMessage;
   final void Function()? onTap;
   final Iterable<String>? autofillHints;
+  final bool required;
 
   final void Function(bool valid)? onValid;
 
@@ -63,8 +69,8 @@ class CreditCardNumberField extends ResponsiveStateful {
     this.focusNode,
     this.textInputAction,
     this.onFieldSubmitted,
-    this.autocorrect = true,
-    this.enableSuggestions = true,
+    this.autocorrect = false,
+    this.enableSuggestions = false,
     this.textCapitalization = TextCapitalization.none,
     this.scrollPadding = const EdgeInsets.all(20),
     this.enableInteractiveSelection = true,
@@ -84,6 +90,7 @@ class CreditCardNumberField extends ResponsiveStateful {
     this.validatorMessage,
     this.onTap,
     this.autofillHints,
+    this.required = true,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,
@@ -103,6 +110,7 @@ class CreditCardNumberField extends ResponsiveStateful {
 class _CreditCardNumberFieldState extends State<CreditCardNumberField> {
   final CreditCardNumberValidator validator = CreditCardNumberValidator();
   TextEditingController? _stateController;
+  CreditCardType _notifiedType = CreditCardType.unknown;
   bool isValid = false;
 
   TextEditingController get effectiveController =>
@@ -117,12 +125,80 @@ class _CreditCardNumberFieldState extends State<CreditCardNumberField> {
     }
 
     effectiveController.addListener(onTextChange);
+
+    _syncController();
+  }
+
+  @override
+  void didUpdateWidget(CreditCardNumberField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.controller == oldWidget.controller) return;
+
+    TextEditingController oldController =
+        (oldWidget.controller ?? _stateController!)
+          ..removeListener(onTextChange);
+
+    // The TextFormField listens to the internal controller until it
+    // rebuilds, so it is disposed after the frame.
+    TextEditingController? disposable;
+
+    if (widget.controller == null) {
+      _stateController = TextEditingController.fromValue(oldController.value);
+    } else if (oldWidget.controller == null) {
+      disposable = oldController;
+      _stateController = null;
+    }
+
+    effectiveController.addListener(onTextChange);
+
+    _syncController();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => disposable?.dispose());
+  }
+
+  /// Sets the type and the mask from the text of a new controller. The
+  /// callbacks may change the parent's state, so they run after the frame.
+  void _syncController() {
+    _updateType();
+
+    // The mask formatter keeps its own copy of the digits; replace it with
+    // the text of the current controller.
+    MaskTextInputFormatter formatter =
+        validator.inputFormatters!.first as MaskTextInputFormatter;
+
+    String masked = formatter.getMaskedText();
+    String text = effectiveController.text;
+
+    formatter.formatEditUpdate(
+      TextEditingValue(
+        text: masked,
+        selection: TextSelection(baseOffset: 0, extentOffset: masked.length),
+      ),
+      TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      ),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _notify();
+    });
+  }
+
+  void _updateType() {
+    CreditCardType type = CreditCardType.detectType(effectiveController.text);
+    if (validator.type != type) validator.type = type;
   }
 
   void onTextChange() {
-    CreditCardType type = CreditCardType.detectType(effectiveController.text);
-    if (validator.type != type) {
-      validator.type = type;
+    _updateType();
+    _notify();
+  }
+
+  void _notify() {
+    if (_notifiedType != validator.type) {
+      _notifiedType = validator.type;
       widget.onTypeChange?.call(validator.type);
     }
 
@@ -138,7 +214,6 @@ class _CreditCardNumberFieldState extends State<CreditCardNumberField> {
     return ValidatorField(
       abstractValidator: validator,
       validatorMessage: widget.validatorMessage,
-      validatorMessageOf: (FollyMessages m) => m.creditCardNumberRequired,
       labelPrefix: widget.labelPrefix,
       label: widget.label,
       labelWidget: widget.labelWidget,
@@ -173,6 +248,7 @@ class _CreditCardNumberFieldState extends State<CreditCardNumberField> {
       suffixIcon: widget.suffixIcon,
       onTap: widget.onTap,
       autofillHints: widget.autofillHints,
+      required: widget.required,
     );
   }
 

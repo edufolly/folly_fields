@@ -212,6 +212,13 @@ void main() {
 
     test('strip', () => expect(validator.strip('00:00'), '00:00'));
 
+    test('format null', () => expect(validator.format(null), isNull));
+
+    test(
+      'formatDateTime null',
+      () => expect(validator.formatDateTime(null), isNull),
+    );
+
     test('keyboard', () => expect(validator.keyboard, isNotNull));
   });
 }

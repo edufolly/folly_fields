@@ -1,17 +1,32 @@
 import 'package:flutter/services.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
-import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/fields/string_field.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A text field driven by an [AbstractValidator].
+///
+/// [onSaved] and [onChanged] receive the stripped value (the text without its
+/// mask), or null when it is empty.
 class ValidatorField extends StringField {
+  /// The built-in rule, mask and keyboard of the field.
+  final AbstractValidator<String> abstractValidator;
+
+  /// Replaces the message of the built-in rule, including the message shown
+  /// when the field is [required] and empty.
+  final String? validatorMessage;
+
+  /// Creates a field driven by [abstractValidator].
+  ///
+  /// [required] is checked first: an empty field shows [validatorMessage], or
+  /// the message of the built-in rule, when required, and is valid otherwise.
+  /// A [validator] replaces the built-in rule for non-empty values. To add a
+  /// rule on top of the built-in one, call it inside your validator, e.g.
+  /// `CpfValidator().valid(value)`.
   ValidatorField({
-    required AbstractValidator<String> abstractValidator,
-    String? validatorMessage,
-    FollyMessageGetter validatorMessageOf = _valueInvalid,
-    bool required = true,
+    required this.abstractValidator,
+    this.validatorMessage,
+    super.required,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -25,7 +40,7 @@ class ValidatorField extends StringField {
     String? initialValue,
     super.enabled,
     super.autoValidateMode,
-    super.onChanged,
+    ValueChanged<String?>? onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -64,34 +79,39 @@ class ValidatorField extends StringField {
        ),
        super(
          keyboard: abstractValidator.keyboard,
-         validator: enabled
-             ? (String? value) {
-                 if (!required && isNullOrBlank(value)) return null;
+         validator:
+             validator ??
+             (String? value) {
+               String? message = abstractValidator.valid(value);
 
-                 if (validator != null) return validator(value);
-
-                 if (!abstractValidator.isValid(value)) {
-                   return validatorMessage ??
-                       validatorMessageOf(FollyMessages.current);
-                 }
-
-                 return null;
-               }
-             : null,
+               return message == null ? null : validatorMessage ?? message;
+             },
          minLines: 1,
          maxLines: 1,
          inputFormatter: <TextInputFormatter>[
            ...abstractValidator.inputFormatters ?? <TextInputFormatter>[],
            ...inputFormatter ?? <TextInputFormatter>[],
          ],
-         onSaved: enabled
-             ? (String? value) =>
-                   onSaved?.call(value?.let(abstractValidator.strip))
-             : null,
+         onSaved: onSaved == null
+             ? null
+             : (String? value) => onSaved(_strip(abstractValidator, value)),
+         onChanged: onChanged == null
+             ? null
+             : (String? value) => onChanged(_strip(abstractValidator, value)),
          initialValue: initialValue != null
              ? abstractValidator.format(initialValue)
              : null,
        );
+
+  @override
+  String get requiredMessage =>
+      validatorMessage ??
+      abstractValidator.valid('') ??
+      FollyMessages.current.fieldRequired;
 }
 
-String _valueInvalid(FollyMessages messages) => messages.valueInvalid;
+String? _strip(AbstractValidator<String> validator, String? value) {
+  String? stripped = validator.strip(value);
+
+  return stripped == null || stripped.isEmpty ? null : stripped;
+}

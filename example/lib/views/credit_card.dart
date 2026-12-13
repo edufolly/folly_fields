@@ -6,7 +6,6 @@ import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/responsive/responsive_grid.dart';
 import 'package:folly_fields/responsive/responsive_value_listenable_builder.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
-import 'package:folly_fields/util/folly_validators.dart';
 import 'package:folly_fields/widgets/folly_dialogs.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,7 +124,6 @@ class _CreditCardState extends State<CreditCard> {
                 UppercaseField(
                   label: 'Nome do Titular',
                   initialValue: model.holder,
-                  validator: FollyValidators.stringNullNotEmpty,
                   sizeMedium: 12,
                 ),
               ],

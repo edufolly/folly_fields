@@ -6,22 +6,22 @@ class FollyValidators {
   static String? allowAll(dynamic value) => null;
 
   static String? decimalGTEZero(Decimal? decimal, {String? msg}) =>
-      decimal != null && decimal.doubleValue >= 0
+      decimal != null && !decimal.bigIntValue.isNegative
       ? null
       : msg ?? FollyMessages.current.valueGteZero;
 
   static String? decimalGTZero(Decimal? decimal, {String? msg}) =>
-      decimal != null && decimal.doubleValue > 0
+      decimal != null && decimal.bigIntValue > BigInt.zero
       ? null
       : msg ?? FollyMessages.current.valueGtZero;
 
   static String? decimalLTZero(Decimal? decimal, {String? msg}) =>
-      decimal != null && decimal.doubleValue < 0
+      decimal != null && decimal.bigIntValue.isNegative
       ? null
       : msg ?? FollyMessages.current.valueLtZero;
 
   static String? decimalLTEZero(Decimal? decimal, {String? msg}) =>
-      decimal != null && decimal.doubleValue <= 0
+      decimal != null && decimal.bigIntValue <= BigInt.zero
       ? null
       : msg ?? FollyMessages.current.valueLteZero;
 
