@@ -57,7 +57,7 @@ jobs:
 
       - name: Flutter Environment
         if: steps.version.outputs.publish == 'true'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.24.0
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
