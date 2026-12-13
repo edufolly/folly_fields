@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/folly_utils.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
@@ -54,11 +55,13 @@ class DateTimeValidator extends AbstractParserValidator<DateTime> {
 
   @override
   String? valid(String? value) {
-    if (value == null || value.isEmpty) return 'Data e Hora inválidas.';
+    if (value == null || value.isEmpty) {
+      return FollyMessages.current.dateTimeInvalid;
+    }
 
     List<String> parts = value.split(' ');
 
-    if (parts.length != 2) return 'Partes da Data e Hora inválidas.';
+    if (parts.length != 2) return FollyMessages.current.dateTimePartsInvalid;
 
     return FollyUtils.validDate(parts.first) ??
         FollyUtils.validTime(parts.last);

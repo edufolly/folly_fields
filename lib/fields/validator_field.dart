@@ -2,13 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ValidatorField extends StringField {
   ValidatorField({
     required AbstractValidator<String> abstractValidator,
-    required String validatorMessage,
+    String? validatorMessage,
+    FollyMessageGetter validatorMessageOf = _valueInvalid,
     bool required = true,
     super.labelPrefix,
     super.label,
@@ -68,7 +70,10 @@ class ValidatorField extends StringField {
 
                  if (validator != null) return validator(value);
 
-                 if (!abstractValidator.isValid(value)) return validatorMessage;
+                 if (!abstractValidator.isValid(value)) {
+                   return validatorMessage ??
+                       validatorMessageOf(FollyMessages.current);
+                 }
 
                  return null;
                }
@@ -88,3 +93,5 @@ class ValidatorField extends StringField {
              : null,
        );
 }
+
+String _valueInvalid(FollyMessages messages) => messages.valueInvalid;

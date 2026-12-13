@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/mobile_phone_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MobilePhoneField extends ValidatorField {
   MobilePhoneField({
     MobilePhoneValidator? mobilePhoneValidator,
-    super.validatorMessage = 'Informe o celular.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -54,6 +55,7 @@ class MobilePhoneField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.mobilePhoneRequired,
          abstractValidator: mobilePhoneValidator ?? MobilePhoneValidator(),
          maxLength: 15,
          textCapitalization: TextCapitalization.none,

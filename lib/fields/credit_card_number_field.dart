@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/credit_card_number_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +40,7 @@ class CreditCardNumberField extends ResponsiveStateful {
   final Widget? suffix;
   final Widget? suffixIcon;
   final void Function(CreditCardType creditCardType)? onTypeChange;
-  final String validatorMessage;
+  final String? validatorMessage;
   final void Function()? onTap;
   final Iterable<String>? autofillHints;
 
@@ -80,7 +81,7 @@ class CreditCardNumberField extends ResponsiveStateful {
     this.suffixIcon,
     this.onTypeChange,
     this.onValid,
-    this.validatorMessage = 'Informe o número do cartão de crédito.',
+    this.validatorMessage,
     this.onTap,
     this.autofillHints,
     super.sizeExtraSmall,
@@ -137,6 +138,7 @@ class _CreditCardNumberFieldState extends State<CreditCardNumberField> {
     return ValidatorField(
       abstractValidator: validator,
       validatorMessage: widget.validatorMessage,
+      validatorMessageOf: (FollyMessages m) => m.creditCardNumberRequired,
       labelPrefix: widget.labelPrefix,
       label: widget.label,
       labelWidget: widget.labelWidget,

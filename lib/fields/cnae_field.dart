@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/cnae_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CnaeField extends ValidatorField {
   CnaeField({
     CnaeValidator? cnaeValidator,
-    super.validatorMessage = 'Informe o CNAE.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -54,6 +55,7 @@ class CnaeField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.cnaeRequired,
          abstractValidator: cnaeValidator ?? CnaeValidator(),
          maxLength: 9,
          textCapitalization: TextCapitalization.none,

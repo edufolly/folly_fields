@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/cpf_cnpj_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CpfCnpjField extends ValidatorField {
   CpfCnpjField({
     CpfCnpjValidator? cpfCnpjValidator,
-    super.validatorMessage = 'Informe o CPF ou CNPJ.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -54,6 +55,7 @@ class CpfCnpjField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.cpfCnpjRequired,
          abstractValidator: cpfCnpjValidator ?? CpfCnpjValidator(),
          maxLength: 18,
          textCapitalization: TextCapitalization.none,

@@ -1,6 +1,7 @@
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:folly_fields/controllers/color_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ColorField extends BaseStatefulField<Color, ColorEditingController> {
@@ -59,6 +60,8 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
     return showDialog<Color?>(
       context: context,
       builder: (BuildContext context) {
+        final FollyMessages messages = FollyMessages.of(context);
+
         return AlertDialog(
           content: SingleChildScrollView(
             child: ColorPicker(
@@ -77,10 +80,10 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
                 ColorPickerType.customSecondary: false,
                 ColorPickerType.wheel: true,
               },
-              pickerTypeLabels: const <ColorPickerType, String>{
-                ColorPickerType.primary: 'Primárias',
-                ColorPickerType.accent: 'Destaque',
-                ColorPickerType.wheel: 'Livre',
+              pickerTypeLabels: <ColorPickerType, String>{
+                ColorPickerType.primary: messages.colorPickerPrimary,
+                ColorPickerType.accent: messages.colorPickerAccent,
+                ColorPickerType.wheel: messages.colorPickerWheel,
               },
               enableOpacity: true,
               showColorCode: true,
@@ -92,19 +95,19 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
               borderRadius: 8,
               wheelDiameter: 220,
               heading: Text(
-                'Cor',
+                messages.colorPickerHeading,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               subheading: Text(
-                'Tonalidade',
+                messages.colorPickerShade,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               wheelSubheading: Text(
-                'Tonalidade',
+                messages.colorPickerShade,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               opacitySubheading: Text(
-                'Opacidade',
+                messages.colorPickerOpacity,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),

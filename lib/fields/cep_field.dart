@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/cep_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CepField extends ValidatorField {
   CepField({
     CepValidator? cepValidator,
-    super.validatorMessage = 'Informe o CEP.',
+    super.validatorMessage,
     super.required,
     super.labelPrefix,
     super.label,
@@ -55,6 +56,7 @@ class CepField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.cepRequired,
          abstractValidator: cepValidator ?? CepValidator(),
          maxLength: 10,
          textCapitalization: TextCapitalization.none,

@@ -112,10 +112,15 @@ class MyApp extends StatelessWidget {
         colorSchemeSeed: Colors.deepOrange,
       ),
       home: const MyHomePage(),
-      // From package:material_ui/material_ui.dart.
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // FollyMessages picks the folly_fields messages by locale (pt and en).
+      // GlobalMaterialLocalizations comes from package:material_ui.
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        FollyMessages.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: const <Locale>[
         Locale('pt', 'BR'),
+        Locale('en'),
       ],
     );
   }

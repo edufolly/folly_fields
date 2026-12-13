@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CircularWaiting {
@@ -19,9 +20,9 @@ class CircularWaiting {
   CircularWaiting(
     this.context, {
     this.barrierDismissible = false,
-    this.message = 'Aguarde',
+    String? message,
     this.subtitle,
-  }) {
+  }) : message = message ?? FollyMessages.of(context).waiting {
     _closeable = barrierDismissible;
     _streamController.add(<String, dynamic>{
       'message': message,

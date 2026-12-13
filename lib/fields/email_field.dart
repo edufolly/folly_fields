@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/email_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmailField extends ValidatorField {
   EmailField({
     EmailValidator? emailValidator,
-    super.validatorMessage = 'Informe o e-mail.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -55,6 +56,7 @@ class EmailField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.emailRequired,
          abstractValidator: emailValidator ?? EmailValidator(),
          textCapitalization: TextCapitalization.none,
        );

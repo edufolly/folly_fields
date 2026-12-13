@@ -2,6 +2,7 @@ import 'package:folly_fields/controllers/list_field_controller.dart';
 import 'package:folly_fields/extensions/list_extension.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/widgets/folly_dialogs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,13 +28,13 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
   })?
   getSubtitle;
   final IconData addButtonIcon;
-  final String addButtonLabel;
+  final String? addButtonLabel;
   final Future<List<T>?> Function(BuildContext context, List<T> data)?
   addButtonOnTap;
   final bool Function(T model)? canDelete;
   final IconData deleteIcon;
   final String Function(BuildContext context, T model)? deleteMessage;
-  final String deleteDefaultMessage;
+  final String? deleteDefaultMessage;
   final Future<T?> Function(BuildContext context, T model)? itemOnTap;
   final int Function(T a, T b)? sort;
 
@@ -56,12 +57,12 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
     EdgeInsets? contentPadding,
     bool showAddButton = true,
     this.addButtonIcon = Icons.add,
-    this.addButtonLabel = 'Adicionar',
+    this.addButtonLabel,
     this.addButtonOnTap,
     this.canDelete,
     this.deleteIcon = Icons.delete,
     this.deleteMessage,
-    this.deleteDefaultMessage = 'Deseja excluir o ítem?',
+    this.deleteDefaultMessage,
     this.itemOnTap,
     this.sort,
     super.sizeExtraSmall,
@@ -192,7 +193,9 @@ class _ListAddButton<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: FilledButton.icon(
         icon: Icon(state.widget.addButtonIcon),
-        label: Text(state.widget.addButtonLabel),
+        label: Text(
+          state.widget.addButtonLabel ?? FollyMessages.of(context).listAdd,
+        ),
         onPressed: isNull(state.widget.addButtonOnTap) || !enabled
             ? null
             : () async {
@@ -257,7 +260,8 @@ class _ListItem<T> extends StatelessWidget {
                         context: context,
                         message:
                             widget.deleteMessage?.call(context, model) ??
-                            widget.deleteDefaultMessage,
+                            widget.deleteDefaultMessage ??
+                            FollyMessages.of(context).listDeleteConfirm,
                       );
 
                       if (go) onRemove(model);

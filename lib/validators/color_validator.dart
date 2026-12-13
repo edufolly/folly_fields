@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/folly_utils.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
@@ -26,5 +27,6 @@ class ColorValidator extends AbstractParserValidator<Color> {
   Color? parse(String? text) => FollyUtils.colorParse(text);
 
   @override
-  String? valid(String? value) => parse(value) == null ? 'Cor inválida.' : null;
+  String? valid(String? value) =>
+      parse(value) == null ? FollyMessages.current.colorInvalid : null;
 }

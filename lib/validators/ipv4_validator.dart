@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
@@ -43,5 +44,5 @@ class Ipv4Validator extends AbstractParserValidator<String> {
 
   @override
   String? valid(String? value) =>
-      parse(value) == null ? 'IPv4 inválido.' : null;
+      parse(value) == null ? FollyMessages.current.ipv4Invalid : null;
 }

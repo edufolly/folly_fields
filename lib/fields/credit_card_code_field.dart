@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/fields/string_field.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
-import 'package:sprintf/sprintf.dart';
+import 'package:folly_fields/util/folly_format.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 
 class CreditCardCodeField extends StringField {
   CreditCardCodeField({
     required CreditCardType creditCardType,
-    String validatorMessage = 'Informe o %s.',
+    String? validatorMessage,
     super.labelPrefix,
     String? label,
     super.controller,
@@ -61,9 +62,11 @@ class CreditCardCodeField extends StringField {
                  }
 
                  if (value == null || !creditCardType.cvvCheck(value)) {
-                   return sprintf(validatorMessage, <dynamic>[
-                     label ?? creditCardType.code.name,
-                   ]);
+                   return follyFormat(
+                     validatorMessage ??
+                         FollyMessages.current.creditCardCodeRequired,
+                     <Object?>[label ?? creditCardType.code.name],
+                   );
                  }
 
                  if (validator != null) {

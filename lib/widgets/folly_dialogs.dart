@@ -1,28 +1,35 @@
 import 'dart:async';
 
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FollyDialogs {
   static Future<void> dialogMessage({
     required BuildContext context,
     required String? message,
-    String title = 'Atenção',
-    String buttonText = 'OK',
-    String defaultMessage = 'Ocorreu um erro.',
+    String? title,
+    String? buttonText,
+    String? defaultMessage,
     bool scrollable = false,
   }) {
     return showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
+        final FollyMessages messages = FollyMessages.of(context);
+
         return AlertDialog(
-          title: Text(title),
-          content: SelectableText(message ?? defaultMessage),
+          title: Text(title ?? messages.dialogTitle),
+          content: SelectableText(
+            message ?? defaultMessage ?? messages.errorDefault,
+          ),
           scrollable: scrollable,
           actions: <Widget>[
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(buttonText),
+              child: Text(
+                buttonText ?? MaterialLocalizations.of(context).okButtonLabel,
+              ),
             ),
           ],
         );
@@ -34,8 +41,8 @@ class FollyDialogs {
     required BuildContext context,
     required String title,
     required String message,
-    String confirmLabel = 'OK',
-    String cancelLabel = 'CANCELAR',
+    String? confirmLabel,
+    String? cancelLabel,
     String startString = '',
     TextInputType keyboardType = TextInputType.text,
     bool scrollable = false,
@@ -77,11 +84,16 @@ class FollyDialogs {
           actions: <Widget>[
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(cancelLabel),
+              child: Text(
+                cancelLabel ??
+                    MaterialLocalizations.of(context).cancelButtonLabel,
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(controller.text),
-              child: Text(confirmLabel),
+              child: Text(
+                confirmLabel ?? MaterialLocalizations.of(context).okButtonLabel,
+              ),
             ),
           ],
         );
@@ -94,34 +106,38 @@ class FollyDialogs {
   static Future<bool> yesNoDialog({
     required BuildContext context,
     required String message,
-    String title = 'Atenção',
-    String affirmative = 'Sim',
-    String negative = 'Não',
+    String? title,
+    String? affirmative,
+    String? negative,
     bool marked = false,
     bool scrollable = false,
   }) async {
+    final FollyMessages messages = FollyMessages.of(context);
+    final String affirmativeLabel = affirmative ?? messages.dialogYes;
+    final String negativeLabel = negative ?? messages.dialogNo;
+
     Widget aff;
     Widget neg;
 
     if (marked) {
       aff = ElevatedButton(
         onPressed: () => Navigator.of(context).pop(true),
-        child: Text(affirmative),
+        child: Text(affirmativeLabel),
       );
 
       neg = TextButton(
         onPressed: () => Navigator.of(context).pop(false),
-        child: Text(negative),
+        child: Text(negativeLabel),
       );
     } else {
       aff = TextButton(
         onPressed: () => Navigator.of(context).pop(true),
-        child: Text(affirmative),
+        child: Text(affirmativeLabel),
       );
 
       neg = ElevatedButton(
         onPressed: () => Navigator.of(context).pop(false),
-        child: Text(negative),
+        child: Text(negativeLabel),
       );
     }
 
@@ -129,7 +145,7 @@ class FollyDialogs {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) => AlertDialog(
-        title: Text(title),
+        title: Text(title ?? messages.dialogTitle),
         content: SelectableText(message),
         scrollable: scrollable,
         actions: <Widget>[neg, aff],

@@ -1,5 +1,6 @@
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/fields/all_fields.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/safe_builder.dart';
 import 'package:folly_fields/widgets/circular_waiting.dart';
 import 'package:folly_fields/widgets/error_message.dart';
@@ -22,6 +23,11 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import 'consumers/font_awesome_consumer.dart';
 
+/// Locale of the example, switched from the app bar menu.
+final ValueNotifier<Locale> appLocale = ValueNotifier<Locale>(
+  const Locale('pt', 'BR'),
+);
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -33,22 +39,29 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Folly Fields Example',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepOrange,
-        useMaterial3: true,
-        brightness: Brightness.dark,
+    return ValueListenableBuilder<Locale>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Folly Fields Example',
+        theme: ThemeData(
+          colorSchemeSeed: Colors.deepOrange,
+          useMaterial3: true,
+          brightness: Brightness.dark,
+        ),
+        initialRoute: '/',
+        routes: {
+          '/': (_) => const MyHomePage(),
+          '/four_images': (_) => const FourImages(),
+          '/credit_card': (_) => const CreditCard(),
+        },
+        localizationsDelegates: const [
+          FollyMessages.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
+        locale: locale,
       ),
-      initialRoute: '/',
-      routes: {
-        '/': (_) => const MyHomePage(),
-        '/four_images': (_) => const FourImages(),
-        '/credit_card': (_) => const CreditCard(),
-      },
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: const [Locale('pt', 'BR')],
     );
   }
 }
@@ -107,6 +120,18 @@ class MyHomePageState extends State<MyHomePage> {
 
           Future<void>.delayed(const Duration(seconds: 3), wait.close);
         },
+      ),
+
+      /// Language
+      MyMenuItem(
+        name: appLocale.value.languageCode == 'pt'
+            ? 'Idioma: English'
+            : 'Language: Português',
+        iconData: FontAwesomeIcons.language.data,
+        onPressed: (context) =>
+            appLocale.value = appLocale.value.languageCode == 'pt'
+            ? const Locale('en')
+            : const Locale('pt', 'BR'),
       ),
 
       /// Four Images

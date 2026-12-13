@@ -1,11 +1,12 @@
 import 'package:folly_fields/fields/validator_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/cest_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CestField extends ValidatorField {
   CestField({
     CestValidator? cestValidator,
-    super.validatorMessage = 'Informe o CEST.',
+    super.validatorMessage,
     super.required,
     super.labelPrefix,
     super.label,
@@ -55,6 +56,7 @@ class CestField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
+         validatorMessageOf: (FollyMessages m) => m.cestRequired,
          abstractValidator: cestValidator ?? CestValidator(),
          maxLength: 9,
          textCapitalization: TextCapitalization.none,
