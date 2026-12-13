@@ -2,9 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/util/decimal.dart';
 import 'package:folly_fields/util/decimal_text_formatter.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class DecimalValidator extends AbstractParserValidator<Decimal> {
+class DecimalValidator extends AbstractValidator<Decimal> {
   final int precision;
   final String decimalSeparator;
   final String thousandSeparator;
@@ -59,9 +60,6 @@ class DecimalValidator extends AbstractParserValidator<Decimal> {
   }
 
   @override
-  bool isValid(String? decimal) => valid(decimal) == null;
-
-  @override
   Decimal? parse(String? value) {
     if (value.isNullOrBlank) return null;
 
@@ -93,5 +91,8 @@ class DecimalValidator extends AbstractParserValidator<Decimal> {
   }
 
   @override
-  String? valid(String? value) => null;
+  String? valid(String? value) =>
+      value == null || value.trim().isEmpty || parse(value) != null
+      ? null
+      : FollyMessages.current.decimalInvalid;
 }

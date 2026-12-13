@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class CreditCardExpirationValidator extends AbstractValidator<String> {
+class CreditCardExpirationValidator extends AbstractStringValidator {
+  static final RegExp _nonDigits = RegExp(r'\D');
+
   CreditCardExpirationValidator()
     : super(<TextInputFormatter>[MaskTextInputFormatter(mask: '##/##')]);
 
@@ -17,8 +20,12 @@ class CreditCardExpirationValidator extends AbstractValidator<String> {
   String? strip(String? value) => value;
 
   @override
+  String invalidMessage(FollyMessages messages) =>
+      messages.creditCardExpirationRequired;
+
+  @override
   bool isValid(String? value) {
-    String? v = value?.replaceAll(RegExp(r'\D'), '');
+    String? v = value?.replaceAll(_nonDigits, '');
 
     if (v == null || v.length != 4) return false;
 

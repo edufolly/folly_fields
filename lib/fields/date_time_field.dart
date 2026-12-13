@@ -1,6 +1,7 @@
 import 'package:folly_fields/controllers/date_time_editing_controller.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:folly_fields/fields/date_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateTimeField
@@ -10,7 +11,9 @@ class DateTimeField
   final DatePickerMode initialDatePickerMode;
   final DateTime? firstDate;
   final DateTime? lastDate;
-  final String locale;
+
+  /// The locale of the date format. Null uses the current `intl` locale.
+  final String? locale;
   final String dateFormat;
   final String mask;
 
@@ -20,7 +23,7 @@ class DateTimeField
     this.initialDatePickerMode = DatePickerMode.day,
     this.firstDate,
     this.lastDate,
-    this.locale = 'pt_br',
+    this.locale,
     this.dateFormat = 'dd/MM/yyyy HH:mm',
     this.mask = 'B#/D#/#### A#:C#',
     super.suffixIconData = Icons.calendar_month,
@@ -34,6 +37,7 @@ class DateTimeField
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -50,7 +54,8 @@ class DateTimeField
     super.prefixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -75,16 +80,19 @@ class DateTimeField
     required BuildContext context,
     required DateTimeEditingController controller,
   }) async {
+    final DateTime first = firstDate ?? DateTime(1900);
+    final DateTime last = lastDate ?? DateTime(2100);
+
     DateTime? selectedDate = await showDatePicker(
       context: context,
-      initialDate: controller.data ?? DateTime.now(),
-      firstDate: firstDate ?? DateTime(1900),
-      lastDate: lastDate ?? DateTime(2100),
+      initialDate: clampDate(controller.data ?? DateTime.now(), first, last),
+      firstDate: first,
+      lastDate: last,
       initialEntryMode: initialDateEntryMode,
       initialDatePickerMode: initialDatePickerMode,
     );
 
-    if (selectedDate == null) return null;
+    if (selectedDate == null || !context.mounted) return null;
 
     TimeOfDay initialTime = TimeOfDay.now();
 

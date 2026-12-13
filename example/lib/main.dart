@@ -379,7 +379,6 @@ class MyHomePageState extends State<MyHomePage> {
                           DateTimeField(
                             label: 'Data e Hora',
                             required: false,
-                            clearOnCancel: true,
                             initialValue: model.dateTime,
                             onSaved: (value) => model.dateTime = value,
                           ),
@@ -395,7 +394,6 @@ class MyHomePageState extends State<MyHomePage> {
                           DateField(
                             label: 'Data',
                             required: false,
-                            clearOnCancel: true,
                             initialValue: model.date,
                             onSaved: (value) => model.date = value,
                           ),
@@ -411,7 +409,6 @@ class MyHomePageState extends State<MyHomePage> {
                           TimeField(
                             label: 'Hora',
                             required: false,
-                            clearOnCancel: true,
                             initialValue: model.time,
                             onSaved: (value) => model.time = value,
                           ),
@@ -545,7 +542,6 @@ class MyHomePageState extends State<MyHomePage> {
                           // [IconDataField]
                           IconDataField(
                             label: 'Ícone',
-                            clearOnCancel: true,
                             initialValue: model.icon,
                             iconLabel: (value) =>
                                 IconHelper.iconName(value) ?? '',

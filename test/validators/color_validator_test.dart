@@ -189,6 +189,8 @@ void main() {
 
     test('strip', () => expect(validator.strip('#FFFFFF'), '#FFFFFF'));
 
+    test('format null', () => expect(validator.format(null), isNull));
+
     test('keyboard', () => expect(validator.keyboard, isNotNull));
   });
 }

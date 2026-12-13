@@ -5,13 +5,14 @@ import 'package:folly_fields/util/ipv4_address.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class Ipv4Validator extends AbstractParserValidator<String> {
+class Ipv4Validator extends AbstractValidator<String> {
+  static final Map<String, RegExp> _filter = <String, RegExp>{
+    '#': RegExp('[0-9.]'),
+  };
+
   Ipv4Validator()
     : super(<TextInputFormatter>[
-        MaskTextInputFormatter(
-          mask: '###############',
-          filter: <String, RegExp>{'#': RegExp('[0-9.]')},
-        ),
+        MaskTextInputFormatter(mask: '###############', filter: _filter),
       ]);
 
   @override

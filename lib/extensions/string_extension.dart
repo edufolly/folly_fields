@@ -1,4 +1,4 @@
-import 'package:folly_fields/extensions/num_extension.dart';
+import 'dart:math' as math;
 
 extension NullableStringExtension on String? {
   bool get isNullOrEmpty => this?.isEmpty ?? true;
@@ -15,20 +15,27 @@ bool isBlank(String? it) => it.isBlank;
 bool isNullOrBlank(String? it) => it.isNullOrBlank;
 
 extension StringExtension on String {
-  String take(int length) => substring(0, this.length.min(length));
+  static final RegExp _nonAlphanumericSpace = RegExp(r'[^a-zA-Z0-9\s]');
+  static final RegExp _nonAlphanumeric = RegExp('[^a-zA-Z0-9]');
+  static final RegExp _nonSnake = RegExp('[^_a-z0-9]');
+  static final RegExp _startsWithDigit = RegExp('[0-9]');
+  static final RegExp _upperLetter = RegExp('[A-Z]');
+  static final RegExp _underscores = RegExp('_+');
+
+  String take(int length) => substring(0, math.min(this.length, length));
 
   String repeat(int length) =>
       List<String>.generate(length, (_) => this).join();
 
   String get capitalize =>
-      '${this[0].toUpperCase()}${substring(1).toLowerCase()}';
+      isEmpty ? this : '${this[0].toUpperCase()}${substring(1).toLowerCase()}';
 
   String get capitalizeWords =>
-      split(' ').map((String e) => e.capitalize).toList().join(' ');
+      split(' ').map((String e) => e.capitalize).join(' ');
 
   // TODO(edufolly): Add more characters.
   String get normalize => splitMapJoin(
-    RegExp(r'[^a-zA-Z0-9\s]', caseSensitive: false),
+    _nonAlphanumericSpace,
     onMatch: (Match e) {
       return switch (e.group(0)) {
         'á' || 'à' || 'ã' || 'â' || 'ä' || 'å' => 'a',
@@ -51,34 +58,34 @@ extension StringExtension on String {
 
   bool get isPascalCase =>
       !(isEmpty ||
-          contains(RegExp('[^a-zA-Z0-9]+')) ||
-          startsWith(RegExp('[0-9]+'))) &&
+          contains(_nonAlphanumeric) ||
+          startsWith(_startsWithDigit)) &&
       this[0].toUpperCase() == this[0];
 
   bool get isCamelCase =>
       !(isEmpty ||
-          contains(RegExp('[^a-zA-Z0-9]+')) ||
-          startsWith(RegExp('[0-9]+'))) &&
+          contains(_nonAlphanumeric) ||
+          startsWith(_startsWithDigit)) &&
       this[0].toLowerCase() == this[0];
 
   bool get isSnakeCase =>
-      !(isEmpty ||
-          contains(RegExp('[^_a-z0-9]+')) ||
-          startsWith(RegExp('[0-9]+')));
+      !(isEmpty || contains(_nonSnake) || startsWith(_startsWithDigit));
 
   String get _camel2Snake => splitMapJoin(
-    RegExp('[A-Z]'),
+    _upperLetter,
     onMatch: (Match m) => '_${m.group(0)!.toLowerCase()}',
     onNonMatch: (String n) => n,
   );
 
   String get _snake2Pascal => toLowerCase().splitMapJoin(
-    RegExp('_'),
+    _underscores,
     onMatch: (Match m) => '',
-    onNonMatch: (String n) => n[0].toUpperCase() + n.substring(1),
+    onNonMatch: (String n) =>
+        n.isEmpty ? n : n[0].toUpperCase() + n.substring(1),
   );
 
-  String get _pascal2Camel => this[0].toLowerCase() + substring(1);
+  String get _pascal2Camel =>
+      isEmpty ? this : this[0].toLowerCase() + substring(1);
 
   String get camel2Snake =>
       isCamelCase ? _camel2Snake : throw Exception('Invalid camel case: $this');
@@ -104,7 +111,7 @@ extension StringExtension on String {
       : throw Exception('Invalid pascal case: $this');
 
   String get splitCase => splitMapJoin(
-    RegExp('[A-Z]'),
+    _upperLetter,
     onMatch: (Match m) => ' ${m.group(0)}',
     onNonMatch: (String s) => s,
   );

@@ -1,5 +1,6 @@
 import 'package:folly_fields/controllers/icon_data_external_field_controller.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,16 +12,22 @@ class IconDataField extends ResponsiveFormField<IconData> {
   selection;
   final bool clearOnCancel;
 
+  /// Called with the value whenever it changes, by the selection or by the
+  /// controller.
+  final ValueChanged<IconData?>? onChanged;
+
   IconDataField({
     required this.iconLabel,
     required this.selection,
     this.controller,
     this.focusNode,
     this.clearOnCancel = false,
+    this.onChanged,
+    bool required = true,
     String? labelPrefix,
     String? label,
     Widget? labelWidget,
-    super.onSaved,
+    FormFieldSetter<IconData>? onSaved,
     FormFieldValidator<IconData>? validator,
     IconData? initialValue,
     super.enabled = true,
@@ -48,7 +55,13 @@ class IconDataField extends ResponsiveFormField<IconData> {
        ),
        super(
          initialValue: controller?.value ?? initialValue,
-         validator: enabled ? validator : null,
+         validator: requiredValidator<IconData>(
+           enabled: enabled,
+           required: required,
+           isEmpty: (IconData? value) => value == null,
+           validator: validator,
+         ),
+         onSaved: enabled ? onSaved : null,
          builder: (FormFieldState<IconData> field) {
            _IconDataExternalFieldState state =
                field as _IconDataExternalFieldState;
@@ -71,26 +84,22 @@ class IconDataField extends ResponsiveFormField<IconData> {
                    ?.copyWith(color: color);
 
            final InputDecoration effectiveDecoration =
-               (decoration ??
-                       InputDecoration(
-                         border: const OutlineInputBorder(),
-                         label: labelWidget,
-                         labelText: <String?>[
-                           labelPrefix,
-                           label,
-                         ].nonNulls.join(' - '),
-                         counterText: '',
-                         contentPadding: contentPadding,
-                         suffixIcon: suffixIcon,
-                       ))
-                   .applyDefaults(theme.inputDecorationTheme)
-                   .copyWith(
-                     prefixIcon: state.value != null
-                         ? Icon(state.value, size: iconSize, color: color)
-                         : null,
-                     enabled: enabled,
-                     errorText: state.errorText,
-                   );
+               follyInputDecoration(
+                 state.context,
+                 decoration: decoration,
+                 labelPrefix: labelPrefix,
+                 label: label,
+                 labelWidget: labelWidget,
+                 counterText: '',
+                 contentPadding: contentPadding,
+                 suffixIcon: suffixIcon,
+               ).copyWith(
+                 prefixIcon: state.value != null
+                     ? Icon(state.value, size: iconSize, color: color)
+                     : null,
+                 enabled: enabled,
+                 errorText: state.errorText,
+               );
 
            return Padding(
              padding: padding,
@@ -153,6 +162,31 @@ class _IconDataExternalFieldState extends FormFieldState<IconData> {
     _effectiveFocusNode.addListener(_handleFocusChanged);
   }
 
+  @override
+  void didUpdateWidget(IconDataField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      _controller = swapNotifier<IconDataExternalFieldController>(
+        oldExternal: oldWidget.controller,
+        newExternal: widget.controller,
+        internal: _controller,
+        create: () =>
+            IconDataExternalFieldController.fromValue(oldWidget.controller!),
+        listener: _handleControllerChanged,
+      );
+      setValue(_effectiveController.value);
+    }
+
+    _focusNode = swapNotifier<FocusNode>(
+      oldExternal: oldWidget.focusNode,
+      newExternal: widget.focusNode,
+      internal: _focusNode,
+      create: FocusNode.new,
+      listener: _handleFocusChanged,
+    );
+  }
+
   void hovering({required bool enter}) => setState(() => _isHovering = enter);
 
   Future<void> _handleTap() async {
@@ -160,7 +194,7 @@ class _IconDataExternalFieldState extends FormFieldState<IconData> {
 
     final IconData? newValue = await widget.selection(context, value);
 
-    if (newValue == null && !widget.clearOnCancel) {
+    if (!mounted || (newValue == null && !widget.clearOnCancel)) {
       return;
     }
 
@@ -169,9 +203,13 @@ class _IconDataExternalFieldState extends FormFieldState<IconData> {
 
   @override
   void didChange(IconData? value) {
+    final bool changed = value != this.value;
     super.didChange(value);
     if (_effectiveController.value != value) {
       _effectiveController.value = value;
+    }
+    if (changed) {
+      widget.onChanged?.call(value);
     }
   }
 

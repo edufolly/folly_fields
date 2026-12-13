@@ -1,5 +1,4 @@
 import 'package:folly_fields/fields/validator_field.dart';
-import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/credit_card_expiration_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,9 +22,10 @@ class CreditCardExpirationField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
+    super.required,
     super.style,
     super.decoration,
     super.padding,
@@ -54,8 +54,6 @@ class CreditCardExpirationField extends ValidatorField {
          'label or labelWidget must be null.',
        ),
        super(
-         validatorMessageOf: (FollyMessages m) =>
-             m.creditCardExpirationRequired,
          abstractValidator:
              creditCardExpirationValidator ?? CreditCardExpirationValidator(),
          maxLength: 5,

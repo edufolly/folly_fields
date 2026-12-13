@@ -4,6 +4,7 @@ import 'package:folly_fields/util/folly_format.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/folly_validators.dart';
 import 'package:folly_fields/widgets/error_message.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fields/field_test_app.dart';
@@ -29,7 +30,10 @@ int _argumentCount(String template) {
 }
 
 void main() {
-  tearDown(() => FollyMessages.current = FollyMessages.ptBR);
+  tearDown(() {
+    FollyMessages.current = FollyMessages.ptBR;
+    Intl.defaultLocale = null;
+  });
 
   group('follyFormat', () {
     test('returns a template without arguments untouched', () {
@@ -179,6 +183,7 @@ void main() {
         locale: const Locale('en'),
       );
 
+      expect(Intl.defaultLocale, 'en');
       expect(error, 'Enter the CPF.');
       expect(find.text('An error occurred.'), findsOneWidget);
       expect(FollyMessages.current, FollyMessages.en);

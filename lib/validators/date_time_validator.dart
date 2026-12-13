@@ -6,64 +6,94 @@ import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 import 'package:intl/intl.dart';
 
-class DateTimeValidator extends AbstractParserValidator<DateTime> {
-  final String locale;
+/// Validates, parses and formats a date and time with [dateFormat].
+///
+/// When [locale] is null, it uses the current intl locale
+/// ([Intl.getCurrentLocale]) at the time the text is parsed or formatted.
+class DateTimeValidator extends AbstractValidator<DateTime> {
+  static final Map<String, RegExp> _filter = <String, RegExp>{
+    'A': RegExp('[0-2]'),
+    'B': RegExp('[0-3]'),
+    'C': RegExp('[0-5]'),
+    'D': RegExp('[0-1]'),
+    '#': RegExp('[0-9]'),
+  };
+
+  static const String defaultDateFormat = 'dd/MM/yyyy HH:mm';
+  static const String defaultMask = 'B#/D#/#### A#:C#';
+
+  final String? locale;
   final String dateFormat;
 
+  DateFormat? _formatter;
+  String? _formatterLocale;
+
   DateTimeValidator({
-    this.locale = 'pt_br',
-    this.dateFormat = 'dd/MM/yyyy HH:mm',
-    String mask = 'B#/D#/#### A#:C#',
+    this.locale,
+    this.dateFormat = defaultDateFormat,
+    String mask = defaultMask,
   }) : super(<TextInputFormatter>[
-         MaskTextInputFormatter(
-           mask: mask,
-           filter: <String, RegExp>{
-             'A': RegExp('[0-2]'),
-             'B': RegExp('[0-3]'),
-             'C': RegExp('[0-5]'),
-             'D': RegExp('[0-1]'),
-             '#': RegExp('[0-9]'),
-           },
-         ),
+         MaskTextInputFormatter(mask: mask, filter: _filter),
        ]);
+
+  /// The [DateFormat] for [dateFormat] and the resolved locale, built once
+  /// per locale.
+  DateFormat get _dateFormat {
+    String current = locale ?? Intl.getCurrentLocale();
+    DateFormat? cached = _formatter;
+    if (cached != null && _formatterLocale == current) return cached;
+    _formatterLocale = current;
+    return _formatter = DateFormat(dateFormat, current);
+  }
 
   @override
   TextInputType get keyboard => TextInputType.datetime;
 
   @override
-  String? format(DateTime? value) =>
-      value?.let(DateFormat(dateFormat, locale).format);
+  String? format(DateTime? value) => value?.let(_dateFormat.format);
 
   @override
   String? strip(String? value) => value;
 
-  @override
-  bool isValid(String? value) => valid(value) == null;
-
+  /// Parses [text] strictly with [dateFormat]: the text must be exactly the
+  /// formatted date (same widths, values in range), or the result is null.
   @override
   DateTime? parse(String? text) {
-    if (text != null && isValid(text)) {
-      try {
-        return DateFormat(dateFormat, locale).parse(text);
-      } on Exception catch (_) {
-        // Do nothing
-      }
-    }
+    String? value = text?.trim();
 
-    return null;
+    if (value == null || value.isEmpty) return null;
+
+    DateFormat formatter = _dateFormat;
+
+    try {
+      DateTime date = formatter.parseStrict(value);
+
+      return formatter.format(date).toLowerCase() == value.toLowerCase()
+          ? date
+          : null;
+    } on FormatException catch (_) {
+      return null;
+    }
   }
 
   @override
   String? valid(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return FollyMessages.current.dateTimeInvalid;
     }
 
-    List<String> parts = value.split(' ');
+    if (parse(value) != null) return null;
 
-    if (parts.length != 2) return FollyMessages.current.dateTimePartsInvalid;
+    if (dateFormat == defaultDateFormat) {
+      List<String> parts = value.trim().split(' ');
 
-    return FollyUtils.validDate(parts.first) ??
-        FollyUtils.validTime(parts.last);
+      if (parts.length != 2) return FollyMessages.current.dateTimePartsInvalid;
+
+      return FollyUtils.validDate(parts.first) ??
+          FollyUtils.validTime(parts.last) ??
+          FollyMessages.current.dateTimeInvalid;
+    }
+
+    return FollyMessages.current.dateTimeInvalid;
   }
 }

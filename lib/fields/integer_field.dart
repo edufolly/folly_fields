@@ -1,9 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/controllers/integer_editing_controller.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A field for an integer.
+///
+/// [onSaved] and [onChanged] receive the parsed value, or null when the text
+/// is empty or not a number.
 class IntegerField extends StringField {
+  /// Creates an integer field.
+  ///
+  /// [required] is checked first (on the text). [validator] receives the
+  /// parsed value of a non-empty text.
   IntegerField({
     super.labelPrefix,
     super.label,
@@ -16,7 +25,7 @@ class IntegerField extends StringField {
     int? initialValue,
     super.enabled,
     super.autoValidateMode,
-    super.onChanged,
+    ValueChanged<int?>? onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -35,6 +44,7 @@ class IntegerField extends StringField {
     super.suffixIcon,
     super.onTap,
     super.autofillHints,
+    super.required,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,
@@ -53,20 +63,32 @@ class IntegerField extends StringField {
        super(
          controller: controller,
          keyboard: TextInputType.number,
-         validator: (String? value) =>
-             enabled ? validator?.call(int.tryParse(value ?? '')) : null,
+         validator: (String? value) {
+           final int? number = _parse(value);
+
+           // Text such as '-' or a number out of range is not empty, but is
+           // not an integer either.
+           if (number == null) return FollyMessages.current.integerInvalid;
+
+           return validator?.call(number);
+         },
          minLines: 1,
          maxLines: 1,
          obscureText: false,
          inputFormatter: <TextInputFormatter>[
            FilteringTextInputFormatter.allow(RegExp('^-?[0-9]*')),
          ],
-         onSaved: (String? value) {
-           if (enabled) onSaved?.call(int.tryParse(value ?? ''));
-         },
+         onSaved: onSaved == null
+             ? null
+             : (String? value) => onSaved(_parse(value)),
+         onChanged: onChanged == null
+             ? null
+             : (String? value) => onChanged(_parse(value)),
          initialValue: initialValue?.toString(),
          autocorrect: false,
          enableSuggestions: false,
          textCapitalization: TextCapitalization.none,
        );
 }
+
+int? _parse(String? value) => value == null ? null : int.tryParse(value);

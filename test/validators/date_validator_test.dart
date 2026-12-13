@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/date_validator.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
 void main() {
   setUp(() => initializeDateFormatting('pt_br'));
@@ -411,6 +413,109 @@ void main() {
         () => expect(validator.parse(input.key), input.value),
       );
     }
+  });
+
+  group('DateValidator valid messages', () {
+    DateValidator validator = DateValidator();
+    FollyMessages m = FollyMessages.current;
+
+    Map<String?, String?> domain = <String?, String?>{
+      null: m.dateRequired,
+      '': m.dateRequired,
+      ' ': m.dateRequired,
+      '01/01/2000': null,
+      ' 01/01/2000 ': null,
+      '01-01-2000': m.dateInvalid,
+      '01/01/00': m.yearInvalid,
+      '01/13/2000': m.monthInvalid,
+      '30/02/2000': m.dayInvalid,
+      // Without the leading zeros, the text is not in the dd/MM/yyyy format.
+      '1/1/2000': m.dateInvalid,
+    };
+
+    for (final MapEntry<String?, String?>(:String? key, :String? value)
+        in domain.entries) {
+      test("Testing '$key'", () => expect(validator.valid(key), value));
+    }
+  });
+
+  group('DateValidator custom format', () {
+    DateValidator validator = DateValidator(
+      dateFormat: 'MM/dd/yyyy',
+      mask: 'D#/B#/####',
+    );
+
+    Map<String, DateTime?> domain = <String, DateTime?>{
+      '12/31/2000': DateTime(2000, 12, 31),
+      '02/29/2000': DateTime(2000, 2, 29),
+      '31/12/2000': null,
+      '02/30/2000': null,
+      '02/29/2001': null,
+      '12/31/00': null,
+    };
+
+    for (final MapEntry<String, DateTime?>(:String key, :DateTime? value)
+        in domain.entries) {
+      test("parse '$key'", () => expect(validator.parse(key), value));
+
+      test(
+        "valid '$key'",
+        () => expect(
+          validator.valid(key),
+          value == null ? FollyMessages.current.dateInvalid : null,
+        ),
+      );
+    }
+
+    test(
+      'format',
+      () => expect(validator.format(DateTime(2000, 12, 31)), '12/31/2000'),
+    );
+
+    test('ISO format', () {
+      DateValidator iso = DateValidator(
+        dateFormat: 'yyyy-MM-dd',
+        mask: '####-##-##',
+      );
+      expect(iso.parse('2000-12-31'), DateTime(2000, 12, 31));
+      expect(iso.parse('31/12/2000'), isNull);
+      expect(iso.format(DateTime(2000, 12, 31)), '2000-12-31');
+    });
+  });
+
+  group('DateValidator locale', () {
+    test('null locale follows the current intl locale', () {
+      DateValidator validator = DateValidator(dateFormat: 'dd MMMM yyyy');
+      DateTime date = DateTime(2000, 3, 15);
+
+      expect(
+        Intl.withLocale('en_US', () => validator.format(date)),
+        '15 March 2000',
+      );
+
+      expect(
+        Intl.withLocale('pt_br', () => validator.format(date)),
+        '15 março 2000',
+      );
+
+      expect(
+        Intl.withLocale('pt_br', () => validator.parse('15 março 2000')),
+        date,
+      );
+    });
+
+    test('explicit locale', () {
+      DateValidator validator = DateValidator(
+        locale: 'pt_br',
+        dateFormat: 'dd MMMM yyyy',
+      );
+      DateTime date = DateTime(2000, 3, 15);
+
+      expect(
+        Intl.withLocale('en_US', () => validator.format(date)),
+        '15 março 2000',
+      );
+    });
   });
 
   group('DateValidator Coverage', () {
