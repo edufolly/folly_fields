@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:folly_fields/controllers/color_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:folly_fields/util/folly_messages.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ColorField extends BaseStatefulField<Color, ColorEditingController> {
   ColorField({
@@ -17,6 +18,7 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -33,7 +35,8 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
     super.prefixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -55,35 +58,97 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
   Future<Color?> selectData({
     required BuildContext context,
     required ColorEditingController controller,
-  }) {
-    return showDialog<Color?>(
+  }) async {
+    controller.pickerColor.value = controller.data;
+
+    // Null means cancel; a choice without color means clear.
+    final _ColorChoice? choice = await showDialog<_ColorChoice>(
       context: context,
       builder: (BuildContext context) {
+        final FollyMessages messages = FollyMessages.of(context);
+
         return AlertDialog(
           content: SingleChildScrollView(
             child: ColorPicker(
-              pickerColor:
-                  controller.data ??
-                  controller.pickerColor.value ??
-                  Colors.transparent,
+              color: controller.pickerColor.value ?? Colors.transparent,
               onColorChanged: (Color value) =>
                   controller.pickerColor.value = value,
-              portraitOnly: true,
+              pickersEnabled: const <ColorPickerType, bool>{
+                ColorPickerType.both: false,
+                ColorPickerType.primary: true,
+                ColorPickerType.accent: true,
+                ColorPickerType.bw: false,
+                ColorPickerType.custom: false,
+                ColorPickerType.customSecondary: false,
+                ColorPickerType.wheel: true,
+              },
+              pickerTypeLabels: <ColorPickerType, String>{
+                ColorPickerType.primary: messages.colorPickerPrimary,
+                ColorPickerType.accent: messages.colorPickerAccent,
+                ColorPickerType.wheel: messages.colorPickerWheel,
+              },
+              enableOpacity: true,
+              showColorCode: true,
+              colorCodeHasColor: true,
+              mainAxisSize: MainAxisSize.min,
+              padding: EdgeInsets.zero,
+              width: 36,
+              height: 36,
+              borderRadius: 8,
+              wheelDiameter: 220,
+              heading: Text(
+                messages.colorPickerHeading,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subheading: Text(
+                messages.colorPickerShade,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              wheelSubheading: Text(
+                messages.colorPickerShade,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              opacitySubheading: Text(
+                messages.colorPickerOpacity,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
           ),
           actions: <Widget>[
+            if (isClearable)
+              TextButton(
+                onPressed: () =>
+                    Navigator.of(context).pop(const _ColorChoice(null)),
+                child: Text(messages.colorPickerClear),
+              ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
             ),
             ElevatedButton(
               onPressed: () =>
-                  Navigator.of(context).pop(controller.pickerColor.value),
+                  Navigator.of(context)
+                      .pop(_ColorChoice(controller.pickerColor.value)),
               child: Text(MaterialLocalizations.of(context).okButtonLabel),
             ),
           ],
         );
       },
     );
+
+    if (choice == null) return null;
+
+    if (choice.color == null) {
+      controller.data = null;
+    }
+
+    return choice.color;
   }
+}
+
+@immutable
+class _ColorChoice {
+  final Color? color;
+
+  const _ColorChoice(this.color);
 }

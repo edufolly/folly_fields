@@ -1,14 +1,11 @@
-import 'package:flutter/material.dart' show DropdownMenuItem;
 import 'package:flutter/widgets.dart';
 import 'package:folly_fields/extensions/map_extension.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:material_ui/material_ui.dart' show DropdownMenuItem;
 
 class DropdownEditingController<T, I extends Widget> extends ValueNotifier<T?> {
   Map<T, I>? _items;
 
-  DropdownEditingController({Map<T, I>? items, T? value})
-    : _items = items,
-      super(value);
+  DropdownEditingController({this._items, T? value}) : super(value);
 
   DropdownEditingController.fromValue(
     DropdownEditingController<T, I> controller,
@@ -23,7 +20,7 @@ class DropdownEditingController<T, I extends Widget> extends ValueNotifier<T?> {
   }
 
   List<DropdownMenuItem<T>> getDropdownItems() =>
-      _items.takeIf(isNotEmpty)?.let(_convert) ?? <DropdownMenuItem<T>>[];
+      _items.isNotNullOrEmpty ? _convert(_items!) : <DropdownMenuItem<T>>[];
 
   List<DropdownMenuItem<T>> _convert(Map<T, I> map) => map.entries
       .map(

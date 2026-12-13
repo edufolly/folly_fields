@@ -1,9 +1,7 @@
-// extension MapExtension<K,V> on Map<K, V> {
-//   Iterable<R> flatMap<R>(final R Function(MapEntry<K,V> it) block) {
-//     return entries.map(block);
-//   }
-// }
+extension NullableMapExtension<K, V> on Map<K, V>? {
+  /// Whether this is null or has no entries.
+  bool get isNullOrEmpty => this?.isEmpty ?? true;
 
-bool isNullOrEmpty(Map<dynamic, dynamic>? it) => it?.isEmpty ?? true;
-
-bool isNotEmpty(Map<dynamic, dynamic>? it) => it?.isNotEmpty ?? false;
+  /// Whether this is not null and has entries.
+  bool get isNotNullOrEmpty => this?.isNotEmpty ?? false;
+}

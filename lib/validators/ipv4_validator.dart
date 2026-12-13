@@ -1,15 +1,18 @@
 import 'package:flutter/services.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
+import 'package:folly_fields/util/ipv4_address.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class Ipv4Validator extends AbstractParserValidator<String> {
+class Ipv4Validator extends AbstractValidator<String> {
+  static final Map<String, RegExp> _filter = <String, RegExp>{
+    '#': RegExp('[0-9.]'),
+  };
+
   Ipv4Validator()
     : super(<TextInputFormatter>[
-        MaskTextInputFormatter(
-          mask: '###############',
-          filter: <String, RegExp>{'#': RegExp('[0-9.]')},
-        ),
+        MaskTextInputFormatter(mask: '###############', filter: _filter),
       ]);
 
   @override
@@ -26,22 +29,10 @@ class Ipv4Validator extends AbstractParserValidator<String> {
       value?.let((String it) => isNull(valid(it))) ?? false;
 
   @override
-  String? parse(String? value) {
-    if (value == null || value.isEmpty) return null;
-
-    List<String> parts = value.split('.');
-
-    if (parts.length != 4) return null;
-
-    for (final String part in parts) {
-      int? octet = int.tryParse(part);
-      if (octet == null || octet < 0 || octet > 255) return null;
-    }
-
-    return value;
-  }
+  String? parse(String? value) =>
+      Ipv4Address.tryParse(value) == null ? null : value;
 
   @override
   String? valid(String? value) =>
-      parse(value) == null ? 'IPv4 inválido.' : null;
+      parse(value) == null ? FollyMessages.current.ipv4Invalid : null;
 }

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/decimal_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
-
 import 'package:folly_fields/util/decimal.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DecimalField
     extends BaseStatefulField<Decimal, DecimalEditingController> {
@@ -25,6 +24,7 @@ class DecimalField
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -43,7 +43,8 @@ class DecimalField
     super.suffixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -57,10 +58,7 @@ class DecimalField
   @override
   DecimalEditingController createController(Decimal? value) =>
       DecimalEditingController(
-        Decimal(
-          precision: value?.precision ?? defaultPrecision,
-          doubleValue: value?.doubleValue ?? 0,
-        ),
+        value ?? Decimal(precision: defaultPrecision),
         decimalSeparator: decimalSeparator,
         thousandSeparator: thousandSeparator,
       );

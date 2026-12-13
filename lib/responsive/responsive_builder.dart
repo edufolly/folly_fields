@@ -17,7 +17,7 @@ class ResponsiveBuilder extends StatelessWidget {
       builder(context, _checkResponsiveSize(context));
 
   ResponsiveSize _checkResponsiveSize(BuildContext context) {
-    double width = MediaQuery.of(context).size.width;
+    double width = MediaQuery.sizeOf(context).width;
 
     if (width < responsiveSizes[0]) {
       return ResponsiveSize.extraSmall;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 
 extension DateTimeExtension on DateTime {
   static const Duration oneDay = Duration(days: 1);
@@ -62,37 +62,44 @@ extension DateTimeExtension on DateTime {
             : 28
       : <int>[31, -1, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
 
+  /// This date plus [days] calendar days, at the same time of day.
+  ///
+  /// Unlike adding a [Duration], it lands on the right day when a DST change
+  /// makes a day 23 or 25 hours long.
+  DateTime _addDays(int days) => copyWith(day: day + days);
+
   DateTime get monthFirstDay => copyWith(day: 1).startOfDay;
 
   DateTime get monthLastDay => copyWith(day: daysInMonth).endOfDay;
 
   DateTime get prevMonthFirstDay => prevMonthLastDay.monthFirstDay;
 
-  DateTime get prevMonthLastDay => monthFirstDay.subtract(oneDay).endOfDay;
+  DateTime get prevMonthLastDay => copyWith(day: 0).endOfDay;
 
-  DateTime get nextMonthFirstDay => monthLastDay.add(oneDay).startOfDay;
+  DateTime get nextMonthFirstDay =>
+      copyWith(month: month + 1, day: 1).startOfDay;
 
   DateTime get nextMonthLastDay => nextMonthFirstDay.monthLastDay;
 
-  DateTime weekFirstDay([int firstDay = DateTime.sunday]) => subtract(
-    Duration(days: weekday - firstDay + (weekday - firstDay < 0 ? 7 : 0)),
-  ).mergeStart();
+  DateTime weekFirstDay([int firstDay = DateTime.sunday]) =>
+      _addDays(-(weekday - firstDay + (weekday - firstDay < 0 ? 7 : 0)))
+          .mergeStart();
 
-  DateTime weekLastDay([int lastDay = DateTime.saturday]) => add(
-    Duration(days: lastDay - weekday + (lastDay - weekday < 0 ? 7 : 0)),
-  ).mergeStart();
+  DateTime weekLastDay([int lastDay = DateTime.saturday]) =>
+      _addDays(lastDay - weekday + (lastDay - weekday < 0 ? 7 : 0))
+          .mergeStart();
 
   DateTime prevWeekFirstDay([int firstDay = DateTime.sunday]) =>
-      weekFirstDay(firstDay).subtract(week);
+      weekFirstDay(firstDay)._addDays(-DateTime.daysPerWeek);
 
   DateTime prevWeekLastDay([int lastDay = DateTime.saturday]) =>
-      weekLastDay(lastDay).subtract(week);
+      weekLastDay(lastDay)._addDays(-DateTime.daysPerWeek);
 
   DateTime nextWeekFirstDay([int firstDay = DateTime.sunday]) =>
-      weekFirstDay(firstDay).add(week);
+      weekFirstDay(firstDay)._addDays(DateTime.daysPerWeek);
 
   DateTime nextWeekLastDay([int lastDay = DateTime.saturday]) =>
-      weekLastDay(lastDay).add(week);
+      weekLastDay(lastDay)._addDays(DateTime.daysPerWeek);
 
   DateTime get yearFirstDay => copyWith(month: 1, day: 1).startOfDay;
 

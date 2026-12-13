@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/cpf_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CpfField extends ValidatorField {
   CpfField({
     CpfValidator? cpfValidator,
-    super.validatorMessage = 'Informe o CPF.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -22,7 +22,7 @@ class CpfField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.required,

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folly_fields/validators/time_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('TimeValidator isValid', () {
@@ -211,6 +211,13 @@ void main() {
     TimeValidator validator = TimeValidator();
 
     test('strip', () => expect(validator.strip('00:00'), '00:00'));
+
+    test('format null', () => expect(validator.format(null), isNull));
+
+    test(
+      'formatDateTime null',
+      () => expect(validator.formatDateTime(null), isNull),
+    );
 
     test('keyboard', () => expect(validator.keyboard, isNotNull));
   });

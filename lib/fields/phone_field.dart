@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/phone_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PhoneField extends ValidatorField {
   PhoneField({
     PhoneValidator? phoneValidator,
-    super.validatorMessage = 'Informe o telefone.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -22,7 +22,7 @@ class PhoneField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.required,

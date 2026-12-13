@@ -1,0 +1,104 @@
+name: Publish
+
+# pub.dev accepts OIDC only from a run on a tag (Admin > Automated publishing:
+# repository edufolly/folly_fields, tag pattern v{{version}}, workflow_dispatch
+# enabled, environment pub.dev). Main CI creates the tag and dispatches this
+# workflow on it; pushing a v* tag by hand also runs it.
+on:
+  push:
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Flutter used by every job; keep it in step with the pubspec constraints.
+  FLUTTER_VERSION: 3.50.x
+
+jobs:
+  publish:
+    name: Publish to pub.dev
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pub.dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check Version
+        id: version
+        run: |
+          VERSION=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::pubspec.yaml has $VERSION, but the tag is $GITHUB_REF_NAME."
+            exit 1
+          fi
+          URL="https://pub.dev/api/packages/folly_fields/versions/$VERSION"
+          STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --retry 3 --retry-all-errors "$URL")
+          case "$STATUS" in
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            200) echo "::notice::$VERSION is already on pub.dev."
+                 echo "publish=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::pub.dev answered $STATUS for $VERSION."
+               exit 1 ;;
+          esac
+
+      - name: Flutter Environment
+        if: steps.version.outputs.publish == 'true'
+        uses: subosito/flutter-action@v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Flutter Config
+        if: steps.version.outputs.publish == 'true'
+        run: flutter config --no-analytics
+
+      - name: Flutter Pub Get
+        if: steps.version.outputs.publish == 'true'
+        run: flutter pub get
+
+      # The same OIDC exchange dart-lang/setup-dart does, right before the
+      # upload, with the Flutter SDK's own pub.
+      - name: Publishing Flutter Package
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        run: |
+          PUB_TOKEN=$(curl --silent --show-error --fail \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://pub.dev" | jq -r .value)
+          if [ -z "$PUB_TOKEN" ] || [ "$PUB_TOKEN" = null ]; then
+            echo "::error::No OIDC token; check the id-token permission."
+            exit 1
+          fi
+          echo "::add-mask::$PUB_TOKEN"
+          export PUB_TOKEN
+          flutter pub token add https://pub.dev --env-var PUB_TOKEN
+          flutter pub publish --force
+
+      - name: Confirm on pub.dev
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          URL="https://pub.dev/api/packages/folly_fields/versions/$VERSION"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl --silent --fail --output /dev/null "$URL"; then
+              echo "$VERSION is on pub.dev."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$VERSION did not show up on pub.dev."
+          exit 1

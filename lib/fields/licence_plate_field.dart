@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/licence_plate_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LicencePlateField extends ValidatorField {
   LicencePlateField({
     LicencePlateValidator? licencePlateValidator,
-    super.validatorMessage = 'Informe a placa do veículo.',
+    super.validatorMessage,
     super.labelPrefix,
     super.label,
     super.labelWidget,
@@ -22,7 +22,7 @@ class LicencePlateField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.required,

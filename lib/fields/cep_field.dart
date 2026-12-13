@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/cep_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CepField extends ValidatorField {
   CepField({
     CepValidator? cepValidator,
-    super.validatorMessage = 'Informe o CEP.',
+    super.validatorMessage,
     super.required,
     super.labelPrefix,
     super.label,
@@ -23,7 +23,7 @@ class CepField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.readOnly,

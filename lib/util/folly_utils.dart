@@ -1,32 +1,35 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
+import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.
 class FollyUtils {
   // TODO(edufolly): Move to StringExtension.
   static String? validDate(String? value) {
-    if (isNullOrBlank(value)) return 'Informe uma data.';
+    if (value.isNullOrBlank) return FollyMessages.current.dateRequired;
 
     List<String> parts = value!.split('/');
 
-    if (parts.length != 3) return 'Data inválida.';
+    if (parts.length != 3) return FollyMessages.current.dateInvalid;
 
-    if (parts[2].length != 4) return 'Ano inválido.';
+    if (parts[2].length != 4) return FollyMessages.current.yearInvalid;
 
     int? year = int.tryParse(parts[2]);
 
-    if (year == null) return 'Ano inválido.';
+    if (year == null) return FollyMessages.current.yearInvalid;
 
     int? month = int.tryParse(parts[1]);
 
-    if (month == null || month < 1 || month > 12) return 'Mês inválido.';
+    if (month == null || month < 1 || month > 12) {
+      return FollyMessages.current.monthInvalid;
+    }
 
     int? day = int.tryParse(parts[0]);
 
     if (day == null || day < 1 || day > DateTime(year, month).daysInMonth) {
-      return 'Dia inválido.';
+      return FollyMessages.current.dayInvalid;
     }
 
     return null;
@@ -34,20 +37,24 @@ class FollyUtils {
 
   // TODO(edufolly): Move to StringExtension.
   static String? validTime(String? value) {
-    if (value == null || value.length != 5) return 'Informe uma hora.';
+    if (value == null || value.length != 5) {
+      return FollyMessages.current.timeRequired;
+    }
 
     List<String> parts = value.split(':');
 
-    if (parts.length != 2) return 'Hora inválida.';
+    if (parts.length != 2) return FollyMessages.current.timeInvalid;
 
     int? hour = int.tryParse(parts[0]);
 
-    if (hour == null || hour < 0 || hour > 23) return 'Horas inválidas.';
+    if (hour == null || hour < 0 || hour > 23) {
+      return FollyMessages.current.hourInvalid;
+    }
 
     int? minute = int.tryParse(parts[1]);
 
     if (minute == null || minute < 0 || minute > 59) {
-      return 'Minutos inválidos.';
+      return FollyMessages.current.minuteInvalid;
     }
 
     return null;
@@ -111,11 +118,6 @@ class FollyUtils {
     });
   }
 
-  static int _floatToInt8(double x) => (x * 255.0).round() & 0xff;
-
-  static int colorToInt(Color color) =>
-      _floatToInt8(color.a) << 24 |
-      _floatToInt8(color.r) << 16 |
-      _floatToInt8(color.g) << 8 |
-      _floatToInt8(color.b) << 0;
+  /// Same as [Color.toARGB32].
+  static int colorToInt(Color color) => color.toARGB32();
 }

@@ -1,7 +1,8 @@
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/src/int_parser.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
-class DurationValidator extends AbstractParserValidator<Duration> {
+class DurationValidator extends AbstractValidator<Duration> {
   final String yearSuffix;
   final String monthSuffix;
   final String daySuffix;
@@ -29,156 +30,129 @@ class DurationValidator extends AbstractParserValidator<Duration> {
          "millisecondSuffix can't be empty.",
        );
 
+  /// Days in a year, used by both [format] and [parse].
+  static const int daysPerYear = 365;
+
+  /// Days in a month, used by both [format] and [parse].
+  static const int daysPerMonth = 30;
+
+  /// In the order of the [regExp] groups.
+  static const List<int> _microsecondsPerUnit = <int>[
+    daysPerYear * Duration.microsecondsPerDay,
+    daysPerMonth * Duration.microsecondsPerDay,
+    Duration.microsecondsPerDay,
+    Duration.microsecondsPerHour,
+    Duration.microsecondsPerMinute,
+    Duration.microsecondsPerSecond,
+    Duration.microsecondsPerMillisecond,
+  ];
+
   @override
   String? format(Duration? duration) {
     if (duration == null) return null;
 
     int milliseconds = duration.inMilliseconds;
-    int seconds = 0;
-    int minutes = 0;
-    int hours = 0;
-    int days = 0;
-    int months = 0;
-    int years = 0;
 
-    String ret = '';
+    if (milliseconds == 0) return '0$millisecondSuffix';
 
-    if (milliseconds == 0) {
-      return '0$millisecondSuffix';
-    } else if (milliseconds >= 1000) {
-      seconds = (milliseconds / 1000).floor();
-      milliseconds = milliseconds % 1000;
-    }
+    if (milliseconds < 0) return '-${format(-duration)}';
 
-    if (seconds >= 60) {
-      minutes = (seconds / 60).floor();
-      seconds = seconds % 60;
-    }
+    int seconds = milliseconds ~/ 1000;
+    milliseconds %= 1000;
 
-    if (minutes >= 60) {
-      hours = (minutes / 60).floor();
-      minutes = minutes % 60;
-    }
+    int minutes = seconds ~/ 60;
+    seconds %= 60;
 
-    if (hours >= 24) {
-      days = (hours / 24).floor();
-      hours = hours % 24;
-    }
+    int hours = minutes ~/ 60;
+    minutes %= 60;
 
-    if (days >= 30) {
-      months = (days / 30).floor();
-      days = days % 30;
-    }
+    int days = hours ~/ 24;
+    hours %= 24;
 
-    if (months >= 12) {
-      years = (months / 12).floor();
-      months = months % 12;
-    }
+    int years = days ~/ daysPerYear;
+    days %= daysPerYear;
 
-    if (milliseconds != 0) {
-      ret = '$milliseconds$millisecondSuffix';
-    }
+    int months = days ~/ daysPerMonth;
+    days %= daysPerMonth;
 
-    if (seconds != 0) {
-      ret = '$seconds$secondSuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    if (minutes != 0) {
-      ret = '$minutes$minuteSuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    if (hours != 0) {
-      ret = '$hours$hourSuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    if (days != 0) {
-      ret = '$days$daySuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    if (months != 0) {
-      ret = '$months$monthSuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    if (years != 0) {
-      ret = '$years$yearSuffix${ret.isEmpty ? '' : ' $ret'}';
-    }
-
-    return ret;
+    return <(int, String)>[
+          (years, yearSuffix),
+          (months, monthSuffix),
+          (days, daySuffix),
+          (hours, hourSuffix),
+          (minutes, minuteSuffix),
+          (seconds, secondSuffix),
+          (milliseconds, millisecondSuffix),
+        ]
+        .where(((int, String) it) => it.$1 != 0)
+        .map(((int, String) it) => '${it.$1}${it.$2}')
+        .join(' ');
   }
 
   @override
   String? strip(String? value) => value;
 
-  RegExp get regExp => RegExp(
-    '(\\d+$yearSuffix)?\\s*'
-    '(\\d+$monthSuffix)?\\s*'
-    '(\\d+$daySuffix)?\\s*'
-    '(\\d+$hourSuffix)?\\s*'
-    '(\\d+$minuteSuffix)?\\s*'
-    '(\\d+$secondSuffix)?\\s*'
-    '(\\d+$millisecondSuffix)?',
+  /// Matches the whole text. Each unit is optional, in the order year, month,
+  /// day, hour, minute, second and millisecond, and its number is a group.
+  ///
+  /// A suffix must not be followed by a letter, so the minute suffix `m`
+  /// never matches the start of the millisecond suffix `ms`.
+  late final RegExp regExp = RegExp(
+    '^${_suffixes.map(_unitPattern).join(r'\s*')}\$',
+    unicode: true,
   );
 
-  @override
-  bool isValid(String? value) =>
-      value?.let(
-        (String it) => regExp.firstMatch(it.trim())?.group(0) == it.trim(),
-      ) ??
-      false;
+  List<String> get _suffixes => <String>[
+    yearSuffix,
+    monthSuffix,
+    daySuffix,
+    hourSuffix,
+    minuteSuffix,
+    secondSuffix,
+    millisecondSuffix,
+  ];
+
+  static String _unitPattern(String suffix) =>
+      '(?:(\\d+)${RegExp.escape(suffix)}(?!\\p{L}))?';
 
   @override
   Duration? parse(String? value) {
-    if (value == null || !isValid(value)) return Duration.zero;
+    String? text = value?.trim();
 
-    String input = value.split(' ').join();
-    RegExp onlyNumbers = RegExp(r'\d+');
+    if (text == null || text.isEmpty) return null;
 
-    RegExp yearRegex = RegExp('(\\d)+$yearSuffix');
-    RegExp monthRegex = RegExp('(\\d)+$monthSuffix');
-    RegExp dayRegex = RegExp('(\\d)+$daySuffix');
-    RegExp hourRegex = RegExp('(\\d)+$hourSuffix');
-    RegExp minuteRegex = RegExp('(\\d)+$minuteSuffix');
-    RegExp secondRegex = RegExp('(\\d)+$secondSuffix');
-    RegExp millisecondRegex = RegExp('(\\d)+$millisecondSuffix');
+    bool negative = text.startsWith('-');
 
-    String yearsString = yearRegex.firstMatch(input)?.group(0) ?? '';
-    String monthsString = monthRegex.firstMatch(input)?.group(0) ?? '';
-    String daysString = dayRegex.firstMatch(input)?.group(0) ?? '';
-    String hoursString = hourRegex.firstMatch(input)?.group(0) ?? '';
-    String minutesString = minuteRegex.firstMatch(input)?.group(0) ?? '';
-    String secondsString = secondRegex.firstMatch(input)?.group(0) ?? '';
-    String millisecondsString =
-        millisecondRegex.firstMatch(input)?.group(0) ?? '';
+    if (negative) text = text.substring(1).trim();
 
-    int years =
-        int.tryParse(onlyNumbers.firstMatch(yearsString)?.group(0) ?? '') ?? 0;
-    int months =
-        int.tryParse(onlyNumbers.firstMatch(monthsString)?.group(0) ?? '') ?? 0;
-    int days =
-        int.tryParse(onlyNumbers.firstMatch(daysString)?.group(0) ?? '') ?? 0;
-    int hours =
-        int.tryParse(onlyNumbers.firstMatch(hoursString)?.group(0) ?? '') ?? 0;
-    int minutes =
-        int.tryParse(onlyNumbers.firstMatch(minutesString)?.group(0) ?? '') ??
-        0;
-    int seconds =
-        int.tryParse(onlyNumbers.firstMatch(secondsString)?.group(0) ?? '') ??
-        0;
-    int milliseconds =
-        int.tryParse(
-          onlyNumbers.firstMatch(millisecondsString)?.group(0) ?? '',
-        ) ??
-        0;
+    // Every unit is optional, so the empty text would match.
+    if (text.isEmpty) return null;
 
-    return Duration(
-      days: days + 30 * months + 365 * years,
-      hours: hours,
-      minutes: minutes,
-      seconds: seconds,
-      milliseconds: milliseconds,
-    );
+    RegExpMatch? match = regExp.firstMatch(text);
+
+    if (match == null) return null;
+
+    // BigInt because the sum can overflow an int, or be rounded on the web.
+    BigInt total = BigInt.zero;
+
+    for (int group = 1; group <= match.groupCount; group++) {
+      total +=
+          BigInt.parse(match.group(group) ?? '0') *
+          BigInt.from(_microsecondsPerUnit[group - 1]);
+    }
+
+    int? microseconds = tryToInt(total);
+
+    if (microseconds == null) return null;
+
+    Duration duration = Duration(microseconds: microseconds);
+
+    return negative ? -duration : duration;
   }
 
   @override
-  String? valid(String? value) => null;
+  String? valid(String? value) =>
+      value == null || value.trim().isEmpty || parse(value) != null
+      ? null
+      : FollyMessages.current.durationInvalid;
 }

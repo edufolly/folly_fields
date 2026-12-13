@@ -4,10 +4,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+/// Renders [builder] and captures it as an image every time
+/// [WidgetImageController.process] is called.
 class WidgetImageRenderer<T> extends StatelessWidget {
   final WidgetImageController<T> controller;
   final Widget Function(BuildContext context, T? value, Widget? child) builder;
   final void Function(ByteData data, T? value) callback;
+
+  /// Called when a capture fails, including when [callback] throws. Without
+  /// it, the error is reported with [FlutterError.reportError]. Either way
+  /// the controller accepts the next [WidgetImageController.process].
+  final void Function(Object error, StackTrace stackTrace)? onError;
+
   final Widget? child;
   final double? pixelRatio;
   final ui.ImageByteFormat imageByteFormat;
@@ -16,6 +24,7 @@ class WidgetImageRenderer<T> extends StatelessWidget {
     required this.controller,
     required this.builder,
     required this.callback,
+    this.onError,
     this.child,
     this.pixelRatio,
     this.imageByteFormat = ui.ImageByteFormat.png,
@@ -26,51 +35,72 @@ class WidgetImageRenderer<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       key: controller._globalKey,
-      child: ValueListenableBuilder<_InternalHolder<T?>>(
-        valueListenable: controller,
+      child: ListenableBuilder(
+        listenable: controller,
         child: child,
-        builder:
-            (BuildContext context, _InternalHolder<T?> value, Widget? child) {
-              WidgetsBinding.instance.endOfFrame.then((_) => _captureWidget());
+        builder: (BuildContext context, Widget? child) {
+          if (controller._process && !controller._scheduled) {
+            controller._scheduled = true;
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _captureWidget(),
+            );
+          }
 
-              return builder(context, value.value, child);
-            },
+          return builder(context, controller.value, child);
+        },
       ),
     );
   }
 
   Future<void> _captureWidget() async {
-    if (controller._process) {
-      String errorTag = '';
+    ui.Image? image;
 
-      BuildContext? context = controller._globalKey.currentContext;
+    try {
+      final BuildContext? context = controller._globalKey.currentContext;
 
-      if (context != null) {
-        RenderRepaintBoundary? boundary =
-            context.findRenderObject() as RenderRepaintBoundary?;
-
-        if (boundary != null) {
-          ui.Image image = await boundary.toImage(
-            pixelRatio: pixelRatio ?? MediaQuery.of(context).devicePixelRatio,
-          );
-
-          ByteData? byteData = await image.toByteData(format: imageByteFormat);
-
-          if (byteData != null) {
-            callback(byteData, controller.value.value);
-          } else {
-            errorTag = 'null-byte-data';
-          }
-        } else {
-          errorTag = 'null-render-repaint-boundary';
-        }
-      } else {
-        errorTag = 'null-build-context';
+      if (context == null) {
+        throw const WidgetImageRenderingException('null-build-context');
       }
 
-      controller._process = false;
+      final RenderObject? boundary = context.findRenderObject();
 
-      if (errorTag.isNotEmpty) throw WidgetImageRenderingException(errorTag);
+      if (boundary is! RenderRepaintBoundary) {
+        throw const WidgetImageRenderingException(
+          'null-render-repaint-boundary',
+        );
+      }
+
+      image = await boundary.toImage(
+        pixelRatio: pixelRatio ?? MediaQuery.devicePixelRatioOf(context),
+      );
+
+      final ByteData? byteData = await image.toByteData(
+        format: imageByteFormat,
+      );
+
+      if (byteData == null) {
+        throw const WidgetImageRenderingException('null-byte-data');
+      }
+
+      callback(byteData, controller.value);
+    } on Object catch (e, s) {
+      if (onError != null) {
+        onError!(e, s);
+      } else {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: e,
+            stack: s,
+            library: 'folly_fields',
+            context: ErrorDescription('while capturing a WidgetImageRenderer'),
+          ),
+        );
+      }
+    } finally {
+      image?.dispose();
+      controller
+        .._scheduled = false
+        .._process = false;
     }
   }
 }
@@ -84,22 +114,26 @@ class WidgetImageRenderingException implements Exception {
   String toString() => tag;
 }
 
-class _InternalHolder<T> {
-  final T? value;
-
-  const _InternalHolder(this.value);
-}
-
-class WidgetImageController<T> extends ValueNotifier<_InternalHolder<T>> {
+/// Asks a [WidgetImageRenderer] to render [value] and capture the image.
+///
+/// It notifies on every [process] call, even with the same value, so each
+/// call produces a capture.
+class WidgetImageController<T> extends ChangeNotifier {
   final GlobalKey _globalKey = GlobalKey();
   bool _process = false;
+  bool _scheduled = false;
+  T? _value;
 
-  WidgetImageController({T? value}) : super(_InternalHolder<T>(value));
+  WidgetImageController({this._value});
+
+  /// The value of the last [process] call, or the initial value.
+  T? get value => _value;
 
   bool process(T value) {
     if (!_process) {
       _process = true;
-      this.value = _InternalHolder<T>(value);
+      _value = value;
+      notifyListeners();
 
       return true;
     }

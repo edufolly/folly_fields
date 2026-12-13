@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/list_field_controller.dart';
 import 'package:folly_fields/extensions/list_extension.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
+import 'package:folly_fields/src/scope_extension.dart';
+import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/widgets/folly_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ListField<T> extends ResponsiveFormField<List<T>> {
   final ListFieldController<T>? controller;
@@ -27,19 +30,25 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
   })?
   getSubtitle;
   final IconData addButtonIcon;
-  final String addButtonLabel;
+  final String? addButtonLabel;
   final Future<List<T>?> Function(BuildContext context, List<T> data)?
   addButtonOnTap;
   final bool Function(T model)? canDelete;
   final IconData deleteIcon;
   final String Function(BuildContext context, T model)? deleteMessage;
-  final String deleteDefaultMessage;
+  final String? deleteDefaultMessage;
   final Future<T?> Function(BuildContext context, T model)? itemOnTap;
   final int Function(T a, T b)? sort;
+
+  /// Called with the list whenever it changes, by the buttons or by the
+  /// controller.
+  final ValueChanged<List<T>>? onChanged;
 
   ListField({
     this.controller,
     this.focusNode,
+    this.onChanged,
+    bool required = true,
     this.getLeading,
     this.getTitle,
     this.getSubtitle,
@@ -47,7 +56,7 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
     String? label,
     Widget? labelWidget,
     FormFieldValidator<List<T>?>? validator,
-    super.onSaved,
+    FormFieldSetter<List<T>>? onSaved,
     List<T>? initialValue,
     super.enabled,
     super.autovalidateMode = AutovalidateMode.disabled,
@@ -56,12 +65,12 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
     EdgeInsets? contentPadding,
     bool showAddButton = true,
     this.addButtonIcon = Icons.add,
-    this.addButtonLabel = 'Adicionar',
+    this.addButtonLabel,
     this.addButtonOnTap,
     this.canDelete,
     this.deleteIcon = Icons.delete,
     this.deleteMessage,
-    this.deleteDefaultMessage = 'Deseja excluir o ítem?',
+    this.deleteDefaultMessage,
     this.itemOnTap,
     this.sort,
     super.sizeExtraSmall,
@@ -81,28 +90,27 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
        ),
        super(
          initialValue: controller != null ? controller.value : initialValue,
-         validator: enabled ? validator : null,
+         validator: requiredValidator<List<T>>(
+           enabled: enabled,
+           required: required,
+           isEmpty: (List<T>? value) => value == null || value.isEmpty,
+           validator: validator,
+         ),
+         onSaved: enabled ? onSaved : null,
          builder: (FormFieldState<List<T>?> field) {
            final _ListFieldState<T> state = field as _ListFieldState<T>;
 
-           final ThemeData theme = Theme.of(state.context);
-
            final bool hasFocus = state._effectiveFocusNode.hasFocus;
 
-           final InputDecoration effectiveDecoration =
-               (decoration ??
-                       InputDecoration(
-                         border: const OutlineInputBorder(),
-                         counterText: '',
-                         label: labelWidget,
-                         labelText: <String?>[
-                           labelPrefix,
-                           label,
-                         ].nonNulls.join(' - '),
-                         contentPadding: contentPadding,
-                       ))
-                   .applyDefaults(theme.inputDecorationTheme)
-                   .copyWith(enabled: enabled, errorText: state.errorText);
+           final InputDecoration effectiveDecoration = follyInputDecoration(
+             state.context,
+             decoration: decoration,
+             labelPrefix: labelPrefix,
+             label: label,
+             labelWidget: labelWidget,
+             counterText: '',
+             contentPadding: contentPadding,
+           ).copyWith(enabled: enabled, errorText: state.errorText);
 
            return Padding(
              padding: padding,
@@ -139,8 +147,10 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
                                focusNode: state._effectiveFocusNode,
                                model: model,
                                enabled: enabled,
-                               onRemove: (T model) =>
-                                   state.didChange(state.value?..remove(model)),
+                               onRemove: (T model) => state.didChange(
+                                 List<T>.of(state.value ?? <T>[])
+                                   ..remove(model),
+                               ),
                                onTap: isNull(state.widget.itemOnTap) && !enabled
                                    ? null
                                    : (T model) async {
@@ -149,13 +159,21 @@ class ListField<T> extends ResponsiveFormField<List<T>> {
                                            .itemOnTap
                                            ?.call(state.context, model);
 
-                                       if (newModel == null) return;
-
-                                       if (sort != null) {
-                                         state.value?.sort(sort);
+                                       if (newModel == null || !state.mounted) {
+                                         return;
                                        }
 
-                                       state.didChange(state.value);
+                                       final List<T> list = List<T>.of(
+                                         state.value ?? <T>[],
+                                       );
+
+                                       final int index = list.indexOf(model);
+
+                                       if (index >= 0) list[index] = newModel;
+
+                                       if (sort != null) list.sort(sort);
+
+                                       state.didChange(list);
                                      },
                              ),
                            ),
@@ -192,7 +210,9 @@ class _ListAddButton<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: FilledButton.icon(
         icon: Icon(state.widget.addButtonIcon),
-        label: Text(state.widget.addButtonLabel),
+        label: Text(
+          state.widget.addButtonLabel ?? FollyMessages.of(context).listAdd,
+        ),
         onPressed: isNull(state.widget.addButtonOnTap) || !enabled
             ? null
             : () async {
@@ -201,14 +221,12 @@ class _ListAddButton<T> extends StatelessWidget {
                 final List<T>? newItems = await state.widget.addButtonOnTap
                     ?.call(state.context, List<T>.of(state.value ?? <T>[]));
 
-                if (isNotNull(newItems)) {
-                  state.value!
-                    ..clear()
-                    ..addAll(newItems!);
+                if (isNotNull(newItems) && state.mounted) {
+                  final List<T> list = List<T>.of(newItems!);
 
-                  if (sort != null) state.value!.sort(sort);
+                  if (sort != null) list.sort(sort);
 
-                  state.didChange(state.value);
+                  state.didChange(list);
                 }
               },
       ),
@@ -257,7 +275,8 @@ class _ListItem<T> extends StatelessWidget {
                         context: context,
                         message:
                             widget.deleteMessage?.call(context, model) ??
-                            widget.deleteDefaultMessage,
+                            widget.deleteDefaultMessage ??
+                            FollyMessages.of(context).listDeleteConfirm,
                       );
 
                       if (go) onRemove(model);
@@ -289,6 +308,7 @@ class _ListFieldState<T> extends FormFieldState<List<T>> {
       _controller = ListFieldController<T>(value: widget.initialValue);
     }
     _effectiveController.addListener(_handleControllerChanged);
+    setValue(_effectiveController.value);
 
     if (isNull(widget.focusNode)) {
       _focusNode = FocusNode();
@@ -296,13 +316,41 @@ class _ListFieldState<T> extends FormFieldState<List<T>> {
     _effectiveFocusNode.addListener(_handleFocusChanged);
   }
 
+  @override
+  void didUpdateWidget(ListField<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      _controller = swapNotifier<ListFieldController<T>>(
+        oldExternal: oldWidget.controller,
+        newExternal: widget.controller,
+        internal: _controller,
+        create: () => ListFieldController<T>.fromValue(oldWidget.controller!),
+        listener: _handleControllerChanged,
+      );
+      setValue(_effectiveController.value);
+    }
+
+    _focusNode = swapNotifier<FocusNode>(
+      oldExternal: oldWidget.focusNode,
+      newExternal: widget.focusNode,
+      internal: _focusNode,
+      create: FocusNode.new,
+      listener: _handleFocusChanged,
+    );
+  }
+
   void hovering({required bool enter}) => setState(() => _isHovering = enter);
 
   @override
   void didChange(List<T>? value) {
+    final bool changed = value != this.value;
     super.didChange(value);
     if (_effectiveController.value != value) {
       _effectiveController.value = value ?? <T>[];
+    }
+    if (changed) {
+      widget.onChanged?.call(value ?? <T>[]);
     }
   }
 
@@ -317,8 +365,9 @@ class _ListFieldState<T> extends FormFieldState<List<T>> {
   @override
   void reset() {
     super.reset();
-    // setState(() => _effectiveController.value = widget.initialValue ?? <T>[])
-    _effectiveController.value = widget.initialValue ?? <T>[];
+    final List<T> initial = widget.initialValue ?? <T>[];
+    setValue(initial);
+    _effectiveController.value = initial;
   }
 
   @override

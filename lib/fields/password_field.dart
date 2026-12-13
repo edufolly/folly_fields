@@ -36,6 +36,7 @@ class PasswordField extends StringField {
     super.emptyIsNull = true,
     super.onTap,
     super.autofillHints,
+    super.required,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/responsive/responsive_grid.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ResponsiveFieldGroup extends ResponsiveStateless {
   final List<Responsive> children;

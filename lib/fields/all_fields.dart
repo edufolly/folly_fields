@@ -1,3 +1,4 @@
+export 'base_stateful_field.dart';
 export 'bool_field.dart';
 export 'cep_field.dart';
 export 'cest_field.dart';
@@ -15,6 +16,7 @@ export 'date_time_field.dart';
 export 'decimal_field.dart';
 export 'dropdown_field.dart';
 export 'email_field.dart';
+export 'folly_input_decoration.dart';
 export 'icon_data_field.dart';
 export 'integer_field.dart';
 export 'ipv4_field.dart';
@@ -30,3 +32,4 @@ export 'phone_field.dart';
 export 'string_field.dart';
 export 'time_field.dart';
 export 'uppercase_field.dart';
+export 'validator_field.dart';

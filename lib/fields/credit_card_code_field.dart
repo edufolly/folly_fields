@@ -1,22 +1,34 @@
 import 'dart:math';
 
 import 'package:flutter/services.dart';
-import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/fields/string_field.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
-import 'package:sprintf/sprintf.dart';
+import 'package:folly_fields/util/folly_format.dart';
+import 'package:folly_fields/util/folly_messages.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// The security code (CVV) of a credit card.
+///
+/// [onSaved] and [onChanged] receive the code, or null when it is empty.
 class CreditCardCodeField extends StringField {
+  /// Replaces the message template of the built-in rule, including the message
+  /// shown when the field is [required] and empty. `%1$s` is the label.
+  final String? validatorMessage;
+
+  /// Creates a field for the code of [creditCardType].
+  ///
+  /// [required] is checked first. A [validator] replaces the built-in rule
+  /// for non-empty values.
   CreditCardCodeField({
     required CreditCardType creditCardType,
-    String validatorMessage = 'Informe o %s.',
+    this.validatorMessage,
     super.labelPrefix,
     String? label,
     super.controller,
-    String? Function(String? value)? validator,
+    FormFieldValidator<String>? validator,
     super.textAlign,
-    void Function(String? value)? onSaved,
-    String? initialValue,
+    super.onSaved,
+    super.initialValue,
     super.enabled,
     super.autoValidateMode,
     super.onChanged,
@@ -28,7 +40,7 @@ class CreditCardCodeField extends StringField {
     super.textCapitalization,
     super.scrollPadding,
     super.enableInteractiveSelection,
-    bool required = true,
+    super.required,
     super.style,
     super.decoration,
     super.padding,
@@ -54,25 +66,14 @@ class CreditCardCodeField extends StringField {
        super(
          keyboard: TextInputType.number,
          label: label ?? creditCardType.code.name,
-         validator: enabled
-             ? (String? value) {
-                 if (!required && (value == null || value.isEmpty)) {
-                   return null;
-                 }
-
-                 if (value == null || !creditCardType.cvvCheck(value)) {
-                   return sprintf(validatorMessage, <dynamic>[
+         validator:
+             validator ??
+             (String? value) => value != null && creditCardType.cvvCheck(value)
+                 ? null
+                 : _message(
+                     validatorMessage,
                      label ?? creditCardType.code.name,
-                   ]);
-                 }
-
-                 if (validator != null) {
-                   return validator(value);
-                 }
-
-                 return null;
-               }
-             : null,
+                   ),
          minLines: 1,
          maxLines: 1,
          maxLength: creditCardType.code.size.fold<int>(0, max),
@@ -84,10 +85,13 @@ class CreditCardCodeField extends StringField {
          inputFormatter: <TextInputFormatter>[
            FilteringTextInputFormatter.digitsOnly,
          ],
-         onSaved: enabled
-             ? (String? value) => onSaved?.call(
-                 !required && isNullOrBlank(value) ? null : value,
-               )
-             : null,
        );
+
+  @override
+  String get requiredMessage => _message(validatorMessage, label);
 }
+
+String _message(String? validatorMessage, String? label) => follyFormat(
+  validatorMessage ?? FollyMessages.current.creditCardCodeRequired,
+  <Object?>[label],
+);

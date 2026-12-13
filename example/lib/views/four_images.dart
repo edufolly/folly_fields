@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/responsive/responsive_grid.dart';
 import 'package:folly_fields/widgets/folly_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FourImages extends StatefulWidget {
   const FourImages({super.key});

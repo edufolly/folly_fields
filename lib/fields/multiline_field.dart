@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MultilineField extends StringField {
   const MultilineField({
@@ -21,8 +21,8 @@ class MultilineField extends StringField {
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
-    super.autocorrect = false,
-    super.enableSuggestions = false,
+    super.autocorrect,
+    super.enableSuggestions,
     super.textCapitalization,
     super.scrollPadding,
     super.enableInteractiveSelection,
@@ -39,6 +39,7 @@ class MultilineField extends StringField {
     super.suffixIcon,
     super.onTap,
     super.autofillHints,
+    super.required,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,

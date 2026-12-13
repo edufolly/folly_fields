@@ -43,6 +43,7 @@ class UppercaseField extends StringField {
     super.emptyIsNull,
     super.onTap,
     super.autofillHints,
+    super.required,
     super.sizeExtraSmall,
     super.sizeSmall,
     super.sizeMedium,

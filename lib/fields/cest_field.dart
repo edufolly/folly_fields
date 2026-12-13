@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/cest_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CestField extends ValidatorField {
   CestField({
     CestValidator? cestValidator,
-    super.validatorMessage = 'Informe o CEST.',
+    super.validatorMessage,
     super.required,
     super.labelPrefix,
     super.label,
@@ -23,7 +23,7 @@ class CestField extends ValidatorField {
     super.textInputAction,
     super.onFieldSubmitted,
     super.autocorrect,
-    super.enableSuggestions = true,
+    super.enableSuggestions,
     super.scrollPadding,
     super.enableInteractiveSelection,
     super.readOnly,

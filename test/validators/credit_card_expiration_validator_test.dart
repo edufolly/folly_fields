@@ -56,7 +56,7 @@ void main() {
       '12/$lastYear': false,
       '13/$lastYear': false,
       last: false,
-      now: false,
+      now: true, // Valid until the end of the expiration month.
       next: true,
       '00/$nextYear': false,
       '01/$nextYear': true,

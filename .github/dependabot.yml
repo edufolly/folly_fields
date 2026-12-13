@@ -1,0 +1,21 @@
+version: 2
+
+# Pull requests go to dev, where work happens; main only receives releases.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: [ '*' ]
+
+  - package-ecosystem: pub
+    directories: [ /, /example ]
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      pub:
+        patterns: [ '*' ]

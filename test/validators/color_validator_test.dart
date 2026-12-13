@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folly_fields/validators/color_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('ColorValidator isValid', () {
@@ -188,6 +188,8 @@ void main() {
     ColorValidator validator = ColorValidator();
 
     test('strip', () => expect(validator.strip('#FFFFFF'), '#FFFFFF'));
+
+    test('format null', () => expect(validator.format(null), isNull));
 
     test('keyboard', () => expect(validator.keyboard, isNotNull));
   });

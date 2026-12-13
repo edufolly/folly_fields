@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Folly Fields Example
+Comment=Demo of the folly_fields package
+Exec=example
+Icon=folly-fields-example
+Categories=Development;
+Terminal=false

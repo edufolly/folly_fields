@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 
 class DecimalTextFormatter extends TextInputFormatter {
+  static final RegExp _minus = RegExp('-');
+
   final int precision;
   final String decimalSeparator;
   final String thousandSeparator;
@@ -10,16 +12,18 @@ class DecimalTextFormatter extends TextInputFormatter {
     required this.precision,
     this.decimalSeparator = ',',
     this.thousandSeparator = '.',
-  }) : allow = precision > 0
-           ? RegExp('[-0-9$decimalSeparator$thousandSeparator]')
-           : RegExp('[-0-9$thousandSeparator]');
+  }) : allow = RegExp(
+         '[-0-9'
+         '${precision > 0 ? RegExp.escape(decimalSeparator) : ''}'
+         '${RegExp.escape(thousandSeparator)}]',
+       );
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    int signals = RegExp('-').allMatches(newValue.text).length;
+    int signals = _minus.allMatches(newValue.text).length;
 
     bool isNegative = oldValue.text.startsWith('-');
     bool delNegative = false;
@@ -117,8 +121,10 @@ class DecimalTextFormatter extends TextInputFormatter {
         ? newText.split(decimalSeparator)
         : <String>[newText, ''];
 
-    int integerPart =
-        int.tryParse(parts.first.replaceAll(thousandSeparator, '')) ?? 0;
+    // BigInt because an int would lose digits of a large number.
+    BigInt integerPart =
+        BigInt.tryParse(parts.first.replaceAll(thousandSeparator, '')) ??
+        BigInt.zero;
 
     List<String> numbers = integerPart.toString().split('').reversed.toList();
 

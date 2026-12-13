@@ -29,8 +29,9 @@ void main() async {
           body: <String, String>{'bandeira': e.key},
         );
 
-        Map<String, dynamic> data = jsonDecode(response.body);
-        String? ccNum = data['numero'];
+        Map<String, dynamic> data =
+            jsonDecode(response.body) as Map<String, dynamic>;
+        String? ccNum = data['numero'] as String?;
 
         if (ccNum != null) {
           ccNum = ccNum.trim();

@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BottomSheetHeader extends StatelessWidget {
   final String title;
@@ -14,12 +13,12 @@ class BottomSheetHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(final BuildContext context) {
+  Widget build(BuildContext context) {
     return Padding(
       padding: padding,
       child: Row(
         children: <Widget>[
-          if (isNotNull(iconData))
+          if (iconData != null)
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: Icon(

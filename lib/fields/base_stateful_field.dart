@@ -1,9 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/validator_editing_controller.dart';
+import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive.dart';
+import 'package:folly_fields/src/field_helpers.dart';
+import 'package:folly_fields/util/folly_messages.dart';
+import 'package:folly_fields/validators/abstract_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
     extends ResponsiveStateful {
+  /// Whether the field must have a value. When empty, the field shows the
+  /// message of its validator for the empty text, or
+  /// [FollyMessages.fieldRequired].
   final bool required;
   final String? labelPrefix;
   final String? label;
@@ -11,6 +18,10 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
   final C? controller;
 
   // Keyboard
+
+  /// Runs after the field checks that it is not empty (see [required]) and
+  /// that its text converts to a value, so it receives a valid value. A
+  /// disabled field has no validator.
   final FormFieldValidator<T?>? validator;
 
   // minLines
@@ -24,7 +35,9 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
   final bool enabled;
   final AutovalidateMode autoValidateMode;
 
-  // onChanged
+  /// Called with the value whenever it changes: by typing, by the picker, by
+  /// the clear button or by the controller.
+  final ValueChanged<T?>? onChanged;
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
   final ValueChanged<String?>? onFieldSubmitted;
@@ -54,7 +67,14 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
   // @Deprecated('Remove this field')
   final IconData? suffixIconData;
   final VoidCallback? onTap;
+
+  /// Whether cancelling the picker clears the field. Defaults to false: cancel
+  /// keeps the value.
   final bool clearOnCancel;
+
+  /// Whether the field shows a button that clears its value. Null means
+  /// `!required`.
+  final bool? clearable;
   final void Function(T?)? lostFocus;
 
   const BaseStatefulField({
@@ -70,6 +90,7 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
     this.initialValue,
     this.enabled = true,
     this.autoValidateMode = AutovalidateMode.disabled,
+    this.onChanged,
     this.focusNode,
     this.textInputAction,
     this.onFieldSubmitted,
@@ -89,7 +110,8 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
     this.suffixIcon,
     this.suffixIconData,
     this.onTap,
-    this.clearOnCancel = true,
+    this.clearOnCancel = false,
+    this.clearable,
     this.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
@@ -106,6 +128,8 @@ abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
          label == null || labelWidget == null,
          'label or labelWidget must be null.',
        );
+
+  bool get isClearable => clearable ?? !required;
 
   C createController(T? value);
 
@@ -125,7 +149,9 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
   FocusNode? _focusNode;
 
   ValueNotifier<T?>? _updatePrefixIconNotifier;
-  bool fromButton = false;
+
+  T? _lastValue;
+  bool _hasText = false;
 
   C get _effectiveController => widget.controller ?? _controller!;
 
@@ -139,6 +165,7 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
       _controller = widget.createController(widget.initialValue);
     }
     _effectiveController.addListener(_controllerListener);
+    _syncController();
 
     if (widget.focusNode == null) {
       _focusNode = FocusNode();
@@ -146,12 +173,53 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
     _effectiveFocusNode.addListener(_handleFocus);
 
     if (widget.updatePrefixIcon != null) {
-      _updatePrefixIconNotifier = ValueNotifier<T?>(_effectiveController.data);
+      _updatePrefixIconNotifier = ValueNotifier<T?>(_lastValue);
     }
   }
 
+  @override
+  void didUpdateWidget(BaseStatefulField<T, C> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      _controller = swapNotifier<C>(
+        oldExternal: oldWidget.controller,
+        newExternal: widget.controller,
+        internal: _controller,
+        create: () =>
+            widget.createController(null)..text = oldWidget.controller!.text,
+        listener: _controllerListener,
+      );
+      _syncController();
+      _updatePrefixIconNotifier?.value = _lastValue;
+    }
+
+    _focusNode = swapNotifier<FocusNode>(
+      oldExternal: oldWidget.focusNode,
+      newExternal: widget.focusNode,
+      internal: _focusNode,
+      create: FocusNode.new,
+      listener: _handleFocus,
+    );
+  }
+
+  void _syncController() {
+    _lastValue = _effectiveController.data;
+    _hasText = _effectiveController.text.isNotEmpty;
+  }
+
   void _controllerListener() {
-    _updatePrefixIconNotifier?.value = _effectiveController.data;
+    bool hasText = _effectiveController.text.isNotEmpty;
+    if (hasText != _hasText) {
+      setState(() => _hasText = hasText);
+    }
+
+    T? value = _effectiveController.data;
+    if (value == _lastValue) return;
+
+    _lastValue = value;
+    _updatePrefixIconNotifier?.value = value;
+    widget.onChanged?.call(value);
   }
 
   void _handleFocus() {
@@ -168,6 +236,45 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
     }
   }
 
+  Future<void> _select() async {
+    try {
+      T? value = await widget.selectData(
+        context: context,
+        controller: _effectiveController,
+      );
+
+      if (!mounted) return;
+
+      if (value != null || widget.clearOnCancel) {
+        _effectiveController.data = value;
+      }
+
+      if (_effectiveFocusNode.canRequestFocus) {
+        _effectiveFocusNode.requestFocus();
+      }
+    } on Exception catch (e, s) {
+      debugPrintStack(label: e.toString(), stackTrace: s);
+    }
+  }
+
+  void _clear() => _effectiveController.data = null;
+
+  String? _validate(String? text) {
+    AbstractValidator<T?> validator = _effectiveController.validator;
+
+    if (text == null || text.isEmpty) {
+      if (!widget.required) return null;
+
+      return validator.valid('') ?? FollyMessages.current.fieldRequired;
+    }
+
+    String? message = validator.valid(text);
+
+    if (message != null) return message;
+
+    return widget.validator?.call(validator.parse(text));
+  }
+
   Widget? _prefixIcon() {
     if (_updatePrefixIconNotifier == null) {
       return widget.prefixIcon;
@@ -177,6 +284,36 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
       valueListenable: _updatePrefixIconNotifier!,
       builder: (BuildContext context, T? value, _) =>
           widget.updatePrefixIcon!(context, value, widget.prefixIcon),
+    );
+  }
+
+  Widget? _suffixIcon() {
+    final bool editable = widget.enabled && !widget.readOnly;
+
+    final Widget? pickerButton = widget.suffixIconData == null
+        ? widget.suffixIcon
+        : IconButton(
+            icon: Icon(widget.suffixIconData),
+            onPressed: editable ? _select : null,
+          );
+
+    if (!widget.isClearable || !editable || !_hasText) {
+      return pickerButton;
+    }
+
+    final Widget clearButton = IconButton(
+      icon: const Icon(Icons.clear),
+      tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+      onPressed: _clear,
+    );
+
+    if (pickerButton == null) {
+      return clearButton;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[clearButton, pickerButton],
     );
   }
 
@@ -191,56 +328,23 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
               : null,
         );
 
-    InputDecoration effectiveDecoration =
-        (widget.decoration ??
-                InputDecoration(
-                  border: const OutlineInputBorder(),
-                  prefix: widget.prefix,
-                  prefixIcon: _prefixIcon(),
-                  label: widget.labelWidget,
-                  labelText: <String?>[
-                    widget.labelPrefix,
-                    widget.label,
-                  ].nonNulls.join(' - '),
-                  counterText: widget.counterText,
-                  enabled: widget.enabled,
-                  hintText: widget.hintText,
-                  contentPadding: widget.contentPadding,
-                ))
-            .applyDefaults(theme.inputDecorationTheme);
-
-    /// Add suffix icon button
-    effectiveDecoration = widget.suffixIconData != null
-        ? effectiveDecoration.copyWith(
-            suffixIcon: IconButton(
-              icon: Icon(widget.suffixIconData),
-              onPressed: widget.enabled && !widget.readOnly
-                  ? () async {
-                      try {
-                        fromButton = true;
-                        T? value = await widget.selectData(
-                          context: context,
-                          controller: _effectiveController,
-                        );
-                        fromButton = false;
-                        if (value != null ||
-                            (value == null && widget.clearOnCancel)) {
-                          _effectiveController.data = value;
-                        }
-                        if (_effectiveFocusNode.canRequestFocus) {
-                          _effectiveFocusNode.requestFocus();
-                        }
-                      } on Exception catch (e, s) {
-                        debugPrintStack(label: e.toString(), stackTrace: s);
-                      }
-                    }
-                  : null,
-            ),
-          )
-        : effectiveDecoration.copyWith(
-            suffix: widget.suffix,
-            suffixIcon: widget.suffixIcon,
-          );
+    final InputDecoration effectiveDecoration =
+        follyInputDecoration(
+          context,
+          decoration: widget.decoration,
+          labelPrefix: widget.labelPrefix,
+          label: widget.label,
+          labelWidget: widget.labelWidget,
+          prefix: widget.prefix,
+          prefixIcon: _prefixIcon(),
+          counterText: widget.counterText,
+          enabled: widget.enabled,
+          hintText: widget.hintText,
+          contentPadding: widget.contentPadding,
+        ).copyWith(
+          suffix: widget.suffixIconData == null ? widget.suffix : null,
+          suffixIcon: _suffixIcon(),
+        );
 
     return Padding(
       padding: widget.padding,
@@ -248,27 +352,7 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
         controller: _effectiveController,
         keyboardType: _effectiveController.validator.keyboard,
         decoration: effectiveDecoration,
-        validator: widget.enabled
-            ? (String? value) {
-                if (!widget.required && (value == null || value.isEmpty)) {
-                  return null;
-                }
-
-                String? message = _effectiveController.validator.valid(value);
-
-                if (message != null) {
-                  return message;
-                }
-
-                if (widget.validator != null) {
-                  return widget.validator!(
-                    _effectiveController.validator.parse(value),
-                  );
-                }
-
-                return null;
-              }
-            : null,
+        validator: widget.enabled ? _validate : null,
         minLines: 1,
         inputFormatters: _effectiveController.validator.inputFormatters,
         textAlign: widget.textAlign,
@@ -300,6 +384,7 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
 
     _controller?.dispose();
     _focusNode?.dispose();
+    _updatePrefixIconNotifier?.dispose();
 
     super.dispose();
   }

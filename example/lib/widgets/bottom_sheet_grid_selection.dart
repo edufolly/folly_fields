@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields_example/models/abstract_base_model.dart';
 import 'package:folly_fields_example/widgets/search_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BottomSheetGridSelection<Entity extends AbstractBaseModel<Id>, Id>
     extends StatefulWidget {
@@ -61,7 +60,7 @@ class _BottomSheetGridSelectionState<Entity extends AbstractBaseModel<Id>, Id>
     super.initState();
 
     _selection = widget.selection.asMap().map(
-      (final int k, final Entity v) => MapEntry<Id?, Entity>(v.id, v),
+      (int k, Entity v) => MapEntry<Id?, Entity>(v.id, v),
     );
 
     _scrollListener = () {
@@ -89,7 +88,7 @@ class _BottomSheetGridSelectionState<Entity extends AbstractBaseModel<Id>, Id>
     unawaited(_loadData());
   }
 
-  Future<void> _loadData({final bool clear = false}) async {
+  Future<void> _loadData({bool clear = false}) async {
     setState(() => _loading = true);
 
     if (clear) {
@@ -113,9 +112,8 @@ class _BottomSheetGridSelectionState<Entity extends AbstractBaseModel<Id>, Id>
     } on Exception catch (e, s) {
       debugPrintStack(label: e.toString(), stackTrace: s);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       setState(() => _loading = false);
@@ -123,14 +121,14 @@ class _BottomSheetGridSelectionState<Entity extends AbstractBaseModel<Id>, Id>
   }
 
   @override
-  Widget build(final BuildContext context) {
+  Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         // Title
-        if (isNotNull(widget.title)) widget.title!,
+        if (widget.title != null) widget.title!,
 
         // Search
         if (widget.enableSearch)
@@ -147,7 +145,7 @@ class _BottomSheetGridSelectionState<Entity extends AbstractBaseModel<Id>, Id>
               crossAxisSpacing: widget.crossAxisSpacing,
             ),
             itemCount: _list.length + (_loading ? 1 : 0),
-            itemBuilder: (final BuildContext context, final int index) {
+            itemBuilder: (BuildContext context, int index) {
               if (index >= _list.length) {
                 return const Center(
                   child: CircularProgressIndicator.adaptive(),

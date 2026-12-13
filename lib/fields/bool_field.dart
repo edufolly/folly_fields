@@ -1,19 +1,25 @@
-// To force override parameter.
-// ignore_for_file: avoid_positional_boolean_parameters
-
-import 'package:flutter/material.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
+import 'package:folly_fields/src/scope_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BoolField extends ResponsiveFormField<bool> {
   final ValueNotifier<bool>? controller;
   final FocusNode? focusNode;
-  final Function(bool value)? onChanged;
+
+  /// Called with the value whenever it changes, by tapping or by the
+  /// controller.
+  final void Function(bool value)? onChanged;
+
+  /// Kept for consistency with the other fields: a [BoolField] always has a
+  /// value (false when unset), so it never fails as required.
+  final bool required;
 
   BoolField({
     this.controller,
     this.focusNode,
     this.onChanged,
+    this.required = true,
     String? labelPrefix,
     String? label,
     Widget? labelWidget,
@@ -169,6 +175,30 @@ class _BoolFieldState extends FormFieldState<bool> {
     _effectiveFocusNode.addListener(_handleFocusChanged);
   }
 
+  @override
+  void didUpdateWidget(BoolField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      _controller = swapNotifier<ValueNotifier<bool>>(
+        oldExternal: oldWidget.controller,
+        newExternal: widget.controller,
+        internal: _controller,
+        create: () => ValueNotifier<bool>(oldWidget.controller!.value),
+        listener: _handleControllerChanged,
+      );
+      setValue(_effectiveController.value);
+    }
+
+    _focusNode = swapNotifier<FocusNode>(
+      oldExternal: oldWidget.focusNode,
+      newExternal: widget.focusNode,
+      internal: _focusNode,
+      create: FocusNode.new,
+      listener: _handleFocusChanged,
+    );
+  }
+
   void hovering({required bool enter}) => setState(() => _isHovering = enter);
 
   void _handleTap() {
@@ -178,9 +208,12 @@ class _BoolFieldState extends FormFieldState<bool> {
 
   @override
   void didChange(bool? value) {
+    final bool changed = (value ?? false) != (this.value ?? false);
     super.didChange(value);
     if (_effectiveController.value != value) {
       _effectiveController.value = value ?? false;
+    }
+    if (changed) {
       widget.onChanged?.call(value ?? false);
     }
   }

@@ -1,12 +1,21 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/choice_chip_field_controller.dart';
+import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
 import 'package:folly_fields/util/folly_utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.
 class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
   final ChoiceChipFieldController<T>? controller;
+
+  /// The items of the field. When not null, they replace the items of the
+  /// controller.
   final Map<T, ChipEntry>? items;
+
+  /// Called for each element selected or deselected, by tapping a chip or by
+  /// the controller.
+  final void Function(T? value, {required bool selected})? onChanged;
 
   ChoiceChipField({
     String? labelPrefix,
@@ -14,12 +23,13 @@ class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
     Widget? labelWidget,
     this.controller,
     FormFieldValidator<Set<T>?>? validator,
-    super.onSaved,
+    FormFieldSetter<Set<T>>? onSaved,
+    bool required = true,
     Set<T>? initialValue,
     this.items,
     super.enabled,
     AutovalidateMode autoValidateMode = AutovalidateMode.disabled,
-    Function(T? value, {required bool selected})? onChanged,
+    this.onChanged,
     bool filled = false,
     Color? fillColor,
     Color? focusColor,
@@ -51,30 +61,32 @@ class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
        ),
        super(
          initialValue: controller != null ? controller.value : initialValue,
-         validator: enabled ? validator : (_) => null,
+         validator: requiredValidator<Set<T>>(
+           enabled: enabled,
+           required: required,
+           isEmpty: (Set<T>? value) => value == null || value.isEmpty,
+           validator: validator,
+         ),
+         onSaved: enabled ? onSaved : null,
          autovalidateMode: autoValidateMode,
          builder: (FormFieldState<Set<T>?> field) {
            _ChoiceChipFieldState<T> state = field as _ChoiceChipFieldState<T>;
 
-           InputDecoration effectiveDecoration =
-               (decoration ??
-                       InputDecoration(
-                         border: const OutlineInputBorder(),
-                         filled: filled,
-                         fillColor: fillColor,
-                         label: labelWidget,
-                         labelText: <String?>[
-                           labelPrefix,
-                           label,
-                         ].nonNulls.join(' - '),
-                         counterText: '',
-                         focusColor: focusColor,
-                         hintText: hintText,
-                         contentPadding: contentPadding,
-                         prefix: prefix,
-                         suffix: suffix,
-                       ))
-                   .applyDefaults(Theme.of(field.context).inputDecorationTheme);
+           InputDecoration effectiveDecoration = follyInputDecoration(
+             field.context,
+             decoration: decoration,
+             labelPrefix: labelPrefix,
+             label: label,
+             labelWidget: labelWidget,
+             filled: filled,
+             fillColor: fillColor,
+             counterText: '',
+             focusColor: focusColor,
+             hintText: hintText,
+             contentPadding: contentPadding,
+             prefix: prefix,
+             suffix: suffix,
+           );
 
            return Padding(
              padding: padding,
@@ -88,43 +100,43 @@ class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
                  builder: (BuildContext context, Set<T> value, _) => Wrap(
                    alignment: wrapAlignment,
                    crossAxisAlignment: wrapCrossAlignment,
-                   children: state._effectiveController.items!.entries
-                       .map<Widget>((MapEntry<T, ChipEntry> e) {
-                         bool selected = value.contains(e.key);
+                   children: state._items.entries.map<Widget>((
+                     MapEntry<T, ChipEntry> e,
+                   ) {
+                     bool selected = value.contains(e.key);
 
-                         Color? labelColor = _getLabelColor(
-                           context: context,
-                           entry: e.value,
-                           selected: selected,
-                         );
+                     Color? labelColor = _getLabelColor(
+                       context: context,
+                       entry: e.value,
+                       selected: selected,
+                     );
 
-                         return Padding(
-                           padding: chipExternalPadding,
-                           child: FilterChip(
-                             label: Text(e.value.label),
-                             padding: e.value.padding,
-                             backgroundColor: e.value.color,
+                     return Padding(
+                       padding: chipExternalPadding,
+                       child: FilterChip(
+                         label: Text(e.value.label),
+                         padding: e.value.padding,
+                         backgroundColor: e.value.color,
+                         selected: selected,
+                         selectedColor:
+                             e.value.selectedColor ??
+                             Theme.of(state.context).colorScheme.primary,
+                         showCheckmark: showCheckMark,
+                         checkmarkColor: labelColor,
+                         labelStyle: TextStyle(color: labelColor),
+                         onSelected: (bool selected) {
+                           state.update(
+                             e.key,
                              selected: selected,
-                             selectedColor:
-                                 e.value.selectedColor ??
-                                 Theme.of(state.context).colorScheme.primary,
-                             showCheckmark: showCheckMark,
-                             checkmarkColor: labelColor,
-                             labelStyle: TextStyle(color: labelColor),
-                             onSelected: (bool selected) {
-                               state.update(
-                                 e.key,
-                                 selected: selected,
-                                 multiple: multiple,
-                               );
-                               if (onChanged != null) {
-                                 onChanged(e.key, selected: selected);
-                               }
-                             },
-                           ),
-                         );
-                       })
-                       .toList(),
+                             multiple: multiple,
+                           );
+                           if (onChanged != null) {
+                             onChanged(e.key, selected: selected);
+                           }
+                         },
+                       ),
+                     );
+                   }).toList(),
                  ),
                ),
              ),
@@ -164,6 +176,10 @@ class _ChoiceChipFieldState<T> extends FormFieldState<Set<T>> {
   ChoiceChipFieldController<T> get _effectiveController =>
       widget.controller ?? _controller!;
 
+  /// The items of the widget win over the items of the controller.
+  Map<T, ChipEntry> get _items =>
+      widget.items ?? _effectiveController.items ?? <T, ChipEntry>{};
+
   @override
   void initState() {
     super.initState();
@@ -172,32 +188,28 @@ class _ChoiceChipFieldState<T> extends FormFieldState<Set<T>> {
         value: widget.initialValue,
         items: widget.items,
       );
-    } else {
-      widget.controller!.addListener(_handleControllerChanged);
     }
+    _effectiveController.addListener(_handleControllerChanged);
   }
 
   @override
   void didUpdateWidget(ChoiceChipField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     if (widget.controller != oldWidget.controller) {
-      oldWidget.controller?.removeListener(_handleControllerChanged);
+      _controller = swapNotifier<ChoiceChipFieldController<T>>(
+        oldExternal: oldWidget.controller,
+        newExternal: widget.controller,
+        internal: _controller,
+        create: () =>
+            ChoiceChipFieldController<T>.fromValue(oldWidget.controller!),
+        listener: _handleControllerChanged,
+      );
+      setValue(_effectiveController.value);
+    }
 
-      widget.controller?.addListener(_handleControllerChanged);
-
-      if (oldWidget.controller != null && widget.controller == null) {
-        _controller = ChoiceChipFieldController<T>.fromValue(
-          oldWidget.controller!,
-        );
-      }
-
-      if (widget.controller != null) {
-        setValue(widget.controller!.value);
-
-        if (oldWidget.controller == null) {
-          _controller = null;
-        }
-      }
+    if (widget.items != null && _controller?.items != widget.items) {
+      _controller?.items = widget.items;
     }
   }
 
@@ -232,14 +244,31 @@ class _ChoiceChipFieldState<T> extends FormFieldState<Set<T>> {
   }
 
   void _handleControllerChanged() {
-    if (_effectiveController.value != value) {
-      didChange(_effectiveController.value);
+    final Set<T> current = _effectiveController.value;
+
+    if (current == value) return;
+
+    final Set<T> old = value ?? <T>{};
+
+    didChange(current);
+
+    final void Function(T? value, {required bool selected})? onChanged =
+        widget.onChanged;
+
+    if (onChanged == null) return;
+
+    for (final T element in old.difference(current)) {
+      onChanged(element, selected: false);
+    }
+
+    for (final T element in current.difference(old)) {
+      onChanged(element, selected: true);
     }
   }
 
   @override
   void dispose() {
-    widget.controller?.removeListener(_handleControllerChanged);
+    _effectiveController.removeListener(_handleControllerChanged);
     _controller?.dispose();
     super.dispose();
   }

@@ -4,7 +4,7 @@ import 'package:folly_fields/validators/date_time_validator.dart';
 class DateTimeEditingController extends ValidatorEditingController<DateTime> {
   DateTimeEditingController({
     super.value,
-    String locale = 'pt_br',
+    String? locale,
     String dateFormat = 'dd/MM/yyyy HH:mm',
     String mask = 'B#/D#/#### A#:C#',
   }) : super(
@@ -17,7 +17,7 @@ class DateTimeEditingController extends ValidatorEditingController<DateTime> {
 
   DateTimeEditingController.fromValue(
     super.value, {
-    String locale = 'pt_br',
+    String? locale,
     String dateFormat = 'dd/MM/yyyy HH:mm',
     String mask = 'B#/D#/#### A#:C#',
   }) : super.fromValue(

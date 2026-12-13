@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/time_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TimeField extends BaseStatefulField<TimeOfDay, TimeEditingController> {
   final TimePickerEntryMode initialEntryMode;
@@ -19,6 +19,7 @@ class TimeField extends BaseStatefulField<TimeOfDay, TimeEditingController> {
     super.initialValue,
     super.enabled = true,
     super.autoValidateMode = AutovalidateMode.disabled,
+    super.onChanged,
     super.focusNode,
     super.textInputAction,
     super.onFieldSubmitted,
@@ -35,7 +36,8 @@ class TimeField extends BaseStatefulField<TimeOfDay, TimeEditingController> {
     super.prefixIcon,
     super.onTap,
     super.required = true,
-    super.clearOnCancel = true,
+    super.clearOnCancel = false,
+    super.clearable,
     super.lostFocus,
     super.sizeExtraSmall,
     super.sizeSmall,
