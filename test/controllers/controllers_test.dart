@@ -114,6 +114,12 @@ void main() {
 
       controller.text = '-';
       expect(controller.integer, isNull);
+
+      controller.text = '99999999999999999999999';
+      expect(controller.integer, isNull);
+
+      controller.text = '10000000000000000000000';
+      expect(controller.integer, isNull);
     });
   });
 

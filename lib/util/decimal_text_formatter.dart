@@ -121,8 +121,10 @@ class DecimalTextFormatter extends TextInputFormatter {
         ? newText.split(decimalSeparator)
         : <String>[newText, ''];
 
-    int integerPart =
-        int.tryParse(parts.first.replaceAll(thousandSeparator, '')) ?? 0;
+    // BigInt because an int would lose digits of a large number.
+    BigInt integerPart =
+        BigInt.tryParse(parts.first.replaceAll(thousandSeparator, '')) ??
+        BigInt.zero;
 
     List<String> numbers = integerPart.toString().split('').reversed.toList();
 

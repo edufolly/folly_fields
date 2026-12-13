@@ -32,6 +32,13 @@ void main() {
       );
     }
 
+    test('keeps every digit of a large integer part', () {
+      expect(
+        _paste(DecimalTextFormatter(precision: 2), '12345678901234567890123'),
+        '123.456.789.012.345.678.901,23',
+      );
+    });
+
     test('letters are rejected', () {
       DecimalTextFormatter formatter = DecimalTextFormatter(precision: 2);
       TextEditingValue oldValue = const TextEditingValue(

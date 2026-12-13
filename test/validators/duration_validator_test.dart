@@ -43,6 +43,7 @@ void main() {
       '90m': const Duration(minutes: 90),
       '-1h 30m': const Duration(hours: -1, minutes: -30),
       '99999999999999999999999ms': null,
+      '10000000000000000000000ms': null,
     };
 
     for (final MapEntry<String?, Duration?>(:String? key, :Duration? value)

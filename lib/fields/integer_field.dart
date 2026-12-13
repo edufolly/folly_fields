@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:folly_fields/controllers/integer_editing_controller.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:folly_fields/src/int_parser.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,4 +92,4 @@ class IntegerField extends StringField {
        );
 }
 
-int? _parse(String? value) => value == null ? null : int.tryParse(value);
+int? _parse(String? value) => value == null ? null : tryParseInt(value);

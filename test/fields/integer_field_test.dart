@@ -6,7 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'field_test_app.dart';
 
 void main() {
-  for (final String text in <String>['-', '99999999999999999999999']) {
+  for (final String text in <String>[
+    '-',
+    '99999999999999999999999',
+    // Numbers a double holds exactly, so the web alone would accept them.
+    '9223372036854775808',
+    '10000000000000000000000',
+  ]) {
     testWidgets('IntegerField rejects "$text" even when not required', (
       WidgetTester tester,
     ) async {

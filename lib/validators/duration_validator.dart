@@ -1,3 +1,4 @@
+import 'package:folly_fields/src/int_parser.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 
@@ -124,7 +125,7 @@ class DurationValidator extends AbstractValidator<Duration> {
 
     for (int group = 1; group <= match.groupCount; group++) {
       String? digits = match.group(group);
-      int? number = digits == null ? 0 : int.tryParse(digits);
+      int? number = digits == null ? 0 : tryParseInt(digits);
       if (number == null) return null;
       parts.add(number);
     }
