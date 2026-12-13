@@ -1,3 +1,109 @@
+## [5.0.0] - 2026-12-13
+
+This release moves to `material_ui`, adds translatable messages and gives every
+field the same behavior. It has breaking changes: read the migration notes and
+the behavior changes before upgrading.
+
+### Migration
+
+* Require Dart 3.14 and Flutter 3.50.
+* `flutter_colorpicker`, `expandable` and `flutter_localizations` are no longer
+  dependencies. Declare them in your app if you use them directly.
+* Add `material_ui` to your app and import
+  `package:material_ui/material_ui.dart` instead of
+  `package:flutter/material.dart`.
+* Use `GlobalMaterialLocalizations.delegates` from `material_ui` and add
+  `FollyMessages.delegate` to `localizationsDelegates`. The delegate picks the
+  language of messages and dates. Without it, messages stay in Brazilian
+  Portuguese, but month names in custom date formats are in English.
+* Forms: `required` is now in every field and defaults to `true`. Pass
+  `required: false` to the fields that may be left empty.
+
+### Behavior changes
+
+* `required` is checked before your `validator`.
+* A `validator` replaces the field's built-in rule (CPF digits, e-mail
+  format...), but typed fields still convert the text first. To keep the rule,
+  call it yourself: `validator: (String? v) => CpfValidator().valid(v)`.
+* `onSaved` and `onChanged` receive the typed value (text fields: the text
+  without its mask, trimmed by default), and empty text becomes `null`.
+  `ListField` delivers an empty list.
+* `BoolField`, `DropdownField` and `ChoiceChipField` also call `onChanged` when
+  their controller changes, and `DropdownField` calls it even if validation
+  fails.
+* `CreditCardCodeField` no longer checks the code when you pass a `validator`.
+  Call `creditCardType.cvvCheck` inside it to keep the check.
+* Disabled fields neither validate nor save.
+* Canceling a picker keeps the value (`clearOnCancel` now defaults to `false`).
+  A clear button is shown when `clearable`, which defaults to `!required`.
+* Keyboard suggestions are off in every validator based field, including e-mail
+  and phone, and `CreditCardNumberField` also turns autocorrect off.
+  `MultilineField` now turns both on.
+* Date fields and validators follow the current `intl` locale, set by
+  `FollyMessages.delegate`, instead of `pt_br`.
+* Date parsing is strict: the text must match `dateFormat` exactly, so
+  `1/1/2025` is rejected by `dd/MM/yyyy`.
+* `FollyDialogs` button labels come from `MaterialLocalizations`.
+* `FollyValidators.notNull`, `notEmpty` and `notBlank` check every item of a
+  collection.
+
+### Breaking API changes
+
+* Validators are all `AbstractValidator<T>`. Text validators extend
+  `AbstractStringValidator` and implement `isValid` and `invalidMessage`.
+  `AbstractParser` and `AbstractParserValidator` were removed.
+* `CpfValidator.parse` and `CnpjValidator.parse` are now `formatDigits`.
+* `NumExtension.min` and `max` return `num`.
+* The top-level `isNullOrEmpty`, `isNotEmpty`, `isBlank` and `isNullOrBlank`
+  functions were removed. Use the getters: `isNullOrEmpty`, `isBlank` and
+  `isNullOrBlank` on `String?`; `isNullOrEmpty` and `isNotNullOrEmpty` on
+  `Iterable?` and `Map?`.
+* `ScopeExtension`, `isNull`, `isNotNull`, `error`, `todo` and `parseString`
+  are now internal.
+* Removed `DurationEditingController`, `IconDataFieldController`,
+  `EmptyValidator` and `ConfigUtils`.
+* `ColorValidator.format` returns `String?`.
+* Message parameters such as `validatorMessage`, `addButtonLabel` and date
+  `locale` are now nullable.
+* `WidgetImageController` is now a plain `ChangeNotifier` whose `value` is
+  `T?`.
+* `IntegerField.onChanged` receives an `int?`.
+* `Decimal.intValue` throws a `RangeError` when the value does not fit an
+  `int`; use `bigIntValue`.
+
+### New
+
+* `package:folly_fields/folly_fields.dart` exports the whole public API.
+* `FollyMessages`, with `ptBR` and `en`, and `follyFormat`.
+* `onChanged` in every field and `required` in the fields that lacked it.
+* `ColorField` uses `flex_color_picker` and has a clear action when
+  `clearable`.
+* `Ipv4Address.tryParse`, `Decimal.bigIntValue`, `CircularWaiting.sendSubtitle`
+  and `WidgetImageRenderer.onError`.
+* Responsive size `0` hides a child in `ResponsiveGrid`.
+
+### Fixes
+
+* Masked fields no longer lose their text on edit or rebuild.
+* `labelWidget` no longer fails an assertion.
+* `DurationValidator` parses `ms`, uses the same year length to format and
+  parse, and returns `null` for invalid input.
+* `ListField` no longer changes the caller's list, nor crashes without
+  `initialValue`.
+* Swapping a controller or focus node works, and `DropdownField` and
+  `ChoiceChipField` follow changes to `items`.
+* `CircularWaiting` and `FollyDialogs` close their own route.
+* Safe and silent builders no longer wait forever on `Future<void>` or `null`.
+* A failed capture no longer blocks `WidgetImageRenderer`.
+* Date validators follow `dateFormat`, and date arithmetic handles daylight
+  saving time.
+* Credit cards are valid until the end of the expiration month, and the date
+  picker no longer fails when today is out of range.
+* `Decimal` is exact for any size, and integers or durations too large to hold
+  are rejected instead of rounded on the web.
+* Edge cases in the string, num and list extensions and in the time and color
+  validators.
+
 ## [4.5.0] - 2026-05-16
 
 * Remove FontAwesome dependency.
