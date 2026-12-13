@@ -36,6 +36,17 @@ class DurationValidator extends AbstractValidator<Duration> {
   /// Days in a month, used by both [format] and [parse].
   static const int daysPerMonth = 30;
 
+  /// In the order of the [regExp] groups.
+  static const List<int> _microsecondsPerUnit = <int>[
+    daysPerYear * Duration.microsecondsPerDay,
+    daysPerMonth * Duration.microsecondsPerDay,
+    Duration.microsecondsPerDay,
+    Duration.microsecondsPerHour,
+    Duration.microsecondsPerMinute,
+    Duration.microsecondsPerSecond,
+    Duration.microsecondsPerMillisecond,
+  ];
+
   @override
   String? format(Duration? duration) {
     if (duration == null) return null;
@@ -121,22 +132,20 @@ class DurationValidator extends AbstractValidator<Duration> {
 
     if (match == null) return null;
 
-    List<int> parts = <int>[];
+    // BigInt because the sum can overflow an int, or be rounded on the web.
+    BigInt total = BigInt.zero;
 
     for (int group = 1; group <= match.groupCount; group++) {
-      String? digits = match.group(group);
-      int? number = digits == null ? 0 : tryParseInt(digits);
-      if (number == null) return null;
-      parts.add(number);
+      total +=
+          BigInt.parse(match.group(group) ?? '0') *
+          BigInt.from(_microsecondsPerUnit[group - 1]);
     }
 
-    Duration duration = Duration(
-      days: parts[0] * daysPerYear + parts[1] * daysPerMonth + parts[2],
-      hours: parts[3],
-      minutes: parts[4],
-      seconds: parts[5],
-      milliseconds: parts[6],
-    );
+    int? microseconds = tryToInt(total);
+
+    if (microseconds == null) return null;
+
+    Duration duration = Duration(microseconds: microseconds);
 
     return negative ? -duration : duration;
   }

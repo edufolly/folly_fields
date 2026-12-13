@@ -6,7 +6,9 @@
 int? tryParseInt(String text) {
   final BigInt? number = BigInt.tryParse(text);
 
-  return number != null && number.bitLength <= 63 && number.isValidInt
-      ? number.toInt()
-      : null;
+  return number == null ? null : tryToInt(number);
 }
+
+/// [number] as an [int], or null on the same conditions as [tryParseInt].
+int? tryToInt(BigInt number) =>
+    number.bitLength <= 63 && number.isValidInt ? number.toInt() : null;

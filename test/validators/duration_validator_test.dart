@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/duration_validator.dart';
@@ -44,6 +45,20 @@ void main() {
       '-1h 30m': const Duration(hours: -1, minutes: -30),
       '99999999999999999999999ms': null,
       '10000000000000000000000ms': null,
+      // Each part is a valid number, but the duration does not fit in the
+      // microseconds of a Duration.
+      '1000000000000000000ms': null,
+      '106751992d': null,
+      '106751991d 5h': null,
+      '106751991d': const Duration(days: 106751991),
+      '300y': const Duration(days: 300 * DurationValidator.daysPerYear),
+      // Fits in 64 bits, but the web would round it.
+      '3000y 1ms': kIsWeb
+          ? null
+          : const Duration(
+              days: 3000 * DurationValidator.daysPerYear,
+              milliseconds: 1,
+            ),
     };
 
     for (final MapEntry<String?, Duration?>(:String? key, :Duration? value)
