@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/choice_chip_field_controller.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
 import 'package:folly_fields/util/folly_utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.
 class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
@@ -19,7 +19,7 @@ class ChoiceChipField<T> extends ResponsiveFormField<Set<T>> {
     this.items,
     super.enabled,
     AutovalidateMode autoValidateMode = AutovalidateMode.disabled,
-    Function(T? value, {required bool selected})? onChanged,
+    void Function(T? value, {required bool selected})? onChanged,
     bool filled = false,
     Color? fillColor,
     Color? focusColor,

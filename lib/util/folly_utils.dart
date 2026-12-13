@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
+import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.
 class FollyUtils {

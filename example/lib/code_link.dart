@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_highlight/flutter_highlight.dart';
 import 'package:folly_fields/widgets/circular_waiting.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class CodeLink extends StatelessWidget {
@@ -73,9 +73,11 @@ class CodeLink extends StatelessWidget {
               label: const Text('Copiar'),
               icon: const Icon(Icons.copy),
               onPressed: () async {
+                final ScaffoldMessengerState messenger = ScaffoldMessenger.of(
+                  context,
+                );
                 await Clipboard.setData(ClipboardData(text: example));
-                // ignore: use_build_context_synchronously
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(
                     content: Text(
                       'Código copiado para a área de transferência.',

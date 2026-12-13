@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/util/credit_card_type.dart';
 import 'package:folly_fields/validators/credit_card_number_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CreditCardNumberField extends ResponsiveStateful {
   final String? labelPrefix;
@@ -38,14 +38,12 @@ class CreditCardNumberField extends ResponsiveStateful {
   final Widget? prefixIcon;
   final Widget? suffix;
   final Widget? suffixIcon;
-  final Function(CreditCardType creditCardType)? onTypeChange;
+  final void Function(CreditCardType creditCardType)? onTypeChange;
   final String validatorMessage;
   final void Function()? onTap;
   final Iterable<String>? autofillHints;
 
-  // Force the implementation.
-  // ignore: avoid_positional_boolean_parameters
-  final Function(bool valid)? onValid;
+  final void Function(bool valid)? onValid;
 
   const CreditCardNumberField({
     this.labelPrefix,

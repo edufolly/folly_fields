@@ -1,14 +1,11 @@
-// To force override parameter.
-// ignore_for_file: avoid_positional_boolean_parameters
-
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BoolField extends ResponsiveFormField<bool> {
   final ValueNotifier<bool>? controller;
   final FocusNode? focusNode;
-  final Function(bool value)? onChanged;
+  final void Function(bool value)? onChanged;
 
   BoolField({
     this.controller,

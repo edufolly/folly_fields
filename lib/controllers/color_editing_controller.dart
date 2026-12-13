@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/validator_editing_controller.dart';
 import 'package:folly_fields/validators/color_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ColorEditingController extends ValidatorEditingController<Color?> {
   ValueNotifier<Color?> pickerColor = ValueNotifier<Color?>(null);

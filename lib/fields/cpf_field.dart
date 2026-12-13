@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/validator_field.dart';
 import 'package:folly_fields/validators/cpf_validator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CpfField extends ValidatorField {
   CpfField({

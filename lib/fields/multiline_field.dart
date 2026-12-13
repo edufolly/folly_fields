@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MultilineField extends StringField {
   const MultilineField({

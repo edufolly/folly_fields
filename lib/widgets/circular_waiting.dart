@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CircularWaiting {
   final BuildContext context;
@@ -32,7 +32,7 @@ class CircularWaiting {
 
   void show() {
     _show = true;
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: barrierDismissible,
       builder: (BuildContext context) => PopScope(
@@ -63,9 +63,9 @@ class CircularWaiting {
                   double? dbl;
 
                   if (snapshot.hasData) {
-                    msg = snapshot.data!['message'];
-                    sub = snapshot.data!['subtitle'];
-                    dbl = snapshot.data!['value'];
+                    msg = snapshot.data!['message'] as String;
+                    sub = snapshot.data!['subtitle'] as String?;
+                    dbl = snapshot.data!['value'] as double?;
                   }
 
                   return Padding(

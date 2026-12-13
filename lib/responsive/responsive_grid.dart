@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive.dart';
 import 'package:folly_fields/responsive/responsive_builder.dart';
 import 'package:folly_fields/util/child_builder.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ResponsiveGrid extends ResponsiveStateless {
   final List<Responsive> children;

@@ -2,13 +2,13 @@ include: package:flutter_lints/flutter.yaml
 
 # https://dart.dev/tools/analysis
 
-analyze:
+analyzer:
+  exclude:
+    - build/**
   language:
     strict-casts: true
     strict-inference: true
     strict-raw-types: true
-  strong-mode:
-    implicit-casts: false
 
 # https://dart.dev/tools/linter-rules/all
 linter:
@@ -56,7 +56,6 @@ linter:
     # avoid_null_checks_in_equality_operators: true
     avoid_positional_boolean_parameters: true
     avoid_print: true
-    avoid_private_typedef_functions: true
     avoid_redundant_argument_values: true
     avoid_relative_lib_imports: true
     avoid_renaming_method_parameters: true
@@ -158,7 +157,6 @@ linter:
     # type_annotate_public_apis
     omit_obvious_property_types: false
 
-    one_member_abstracts: true
     only_throw_errors: true
     overridden_fields: true
     package_names: true
@@ -263,7 +261,6 @@ linter:
     unawaited_futures: true
     unintended_html_in_doc_comment: true
     unnecessary_async: true
-    unnecessary_await_in_return: true
     unnecessary_brace_in_string_interps: true
     unnecessary_breaks: true
     unnecessary_const: true

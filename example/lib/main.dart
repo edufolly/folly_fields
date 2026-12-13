@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/fields/all_fields.dart';
 import 'package:folly_fields/util/safe_builder.dart';
@@ -19,6 +17,7 @@ import 'package:folly_fields_example/widgets/icon_grid_item.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart' hide Config;
 import 'package:http/http.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'consumers/font_awesome_consumer.dart';
@@ -48,10 +47,7 @@ class MyApp extends StatelessWidget {
         '/four_images': (_) => const FourImages(),
         '/credit_card': (_) => const CreditCard(),
       },
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('pt', 'BR')],
     );
   }

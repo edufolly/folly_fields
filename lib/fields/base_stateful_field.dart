@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/validator_editing_controller.dart';
 import 'package:folly_fields/responsive/responsive.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class BaseStatefulField<T, C extends ValidatorEditingController<T?>>
     extends ResponsiveStateful {

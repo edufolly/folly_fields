@@ -42,9 +42,9 @@ dependencies:
 
   flutter:
     sdk: flutter
-  
-  flutter_localizations:
-    sdk: flutter
+
+  # https://pub.dev/packages/material_ui
+  material_ui: x.y.z # Flutter 3.50+ Material library
 
   # https://pub.dev/packages/folly_fields
   folly_fields: x.y.z # lastest pub.dev release
@@ -109,14 +109,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Folly Fields Example',
       theme: ThemeData(
-        primarySwatch: Colors.deepOrange,
+        colorSchemeSeed: Colors.deepOrange,
       ),
       home: const MyHomePage(),
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      // From package:material_ui/material_ui.dart.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const <Locale>[
         Locale('pt', 'BR'),
       ],

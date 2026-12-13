@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/date_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DateField extends BaseStatefulField<DateTime, DateEditingController> {
   final DatePickerEntryMode initialEntryMode;

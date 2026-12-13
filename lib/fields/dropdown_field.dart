@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/dropdown_editing_controller.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.
 class DropdownField<T, I extends Widget> extends ResponsiveFormField<T> {
@@ -18,7 +18,7 @@ class DropdownField<T, I extends Widget> extends ResponsiveFormField<T> {
     this.items,
     super.enabled,
     AutovalidateMode autoValidateMode = AutovalidateMode.disabled,
-    Function(T? value)? onChanged,
+    void Function(T? value)? onChanged,
     bool filled = false,
     Color? fillColor,
     DropdownButtonBuilder? selectedItemBuilder,

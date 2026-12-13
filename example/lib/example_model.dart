@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
 import 'package:folly_fields/util/decimal.dart';
 import 'package:folly_fields/validators/cnpj_validator.dart';
 import 'package:folly_fields/validators/cpf_validator.dart';
 import 'package:folly_fields/validators/mac_address_validator.dart';
 import 'package:folly_fields_example/example_enum.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExampleModel {
   static final Random rnd = Random();

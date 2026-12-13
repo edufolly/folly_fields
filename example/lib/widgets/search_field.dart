@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SearchField extends StatelessWidget {
   final TextEditingController controller;
@@ -23,7 +23,7 @@ class SearchField extends StatelessWidget {
   });
 
   @override
-  Widget build(final BuildContext context) {
+  Widget build(BuildContext context) {
     return TextField(
       controller: controller,
       style: textStyle,

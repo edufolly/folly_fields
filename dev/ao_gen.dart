@@ -122,7 +122,7 @@ class Rule {
       state: RuleState.values.byName(map['state'].toString()),
       incompatible: Utils.fromJsonSafeStringSet(map['incompatible']),
       sets: Utils.fromJsonSafeEnumSet(map['sets'], RuleSet.values),
-      fixStatus: RuleFixStatus.values.byName(map['fixStatus']),
+      fixStatus: RuleFixStatus.values.byName(map['fixStatus'].toString()),
       details: map['details']?.toString() ?? '',
       sinceDartSdk: map['sinceDartSdk']?.toString() ?? '',
     ),

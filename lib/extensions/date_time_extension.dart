@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 
 extension DateTimeExtension on DateTime {
   static const Duration oneDay = Duration(days: 1);
@@ -78,9 +78,9 @@ extension DateTimeExtension on DateTime {
     Duration(days: weekday - firstDay + (weekday - firstDay < 0 ? 7 : 0)),
   ).mergeStart();
 
-  DateTime weekLastDay([int lastDay = DateTime.saturday]) => add(
-    Duration(days: lastDay - weekday + (lastDay - weekday < 0 ? 7 : 0)),
-  ).mergeStart();
+  DateTime weekLastDay([int lastDay = DateTime.saturday]) =>
+      add(Duration(days: lastDay - weekday + (lastDay - weekday < 0 ? 7 : 0)))
+          .mergeStart();
 
   DateTime prevWeekFirstDay([int firstDay = DateTime.sunday]) =>
       weekFirstDay(firstDay).subtract(week);

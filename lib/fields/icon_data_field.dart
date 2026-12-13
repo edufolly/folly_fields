@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/icon_data_external_field_controller.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IconDataField extends ResponsiveFormField<IconData> {
   final IconDataExternalFieldController? controller;

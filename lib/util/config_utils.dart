@@ -17,11 +17,11 @@ class ConfigUtils {
     configJson.clear();
 
     try {
-      String configString = await DefaultAssetBundle.of(
-        context,
-      ).loadString(assetPath);
+      String configString = await DefaultAssetBundle.of(context)
+          .loadString(assetPath);
 
-      Map<String, dynamic> localConfig = json.decode(configString);
+      Map<String, dynamic> localConfig =
+          json.decode(configString) as Map<String, dynamic>;
 
       if (removeEnvSubst) {
         localConfig.removeWhere(
@@ -36,7 +36,7 @@ class ConfigUtils {
   }
 
   String stringOrDefault(String key, String defaultValue) =>
-      configJson[key] ?? defaultValue;
+      configJson[key] as String? ?? defaultValue;
 
   bool boolOrDefault(String key, {required bool defaultValue}) =>
       configJson[key]?.toString().let((String it) => it == 'true') ??

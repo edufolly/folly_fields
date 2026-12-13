@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/extensions/list_extension.dart';
 import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields_example/models/font_awesome_model.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IconGridItem extends StatelessWidget {
   final FontAwesomeModel model;
@@ -10,7 +10,7 @@ class IconGridItem extends StatelessWidget {
   const IconGridItem({required this.model, super.key});
 
   @override
-  Widget build(final BuildContext context) => Tooltip(
+  Widget build(BuildContext context) => Tooltip(
     waitDuration: const Duration(seconds: 2),
     message: model.id,
     child: Padding(

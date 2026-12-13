@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/fields/credit_card_code_field.dart';
 import 'package:folly_fields/fields/credit_card_expiration_field.dart';
 import 'package:folly_fields/fields/credit_card_number_field.dart';
@@ -10,6 +9,7 @@ import 'package:folly_fields/util/credit_card_type.dart';
 import 'package:folly_fields/util/folly_validators.dart';
 import 'package:folly_fields/widgets/folly_dialogs.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CreditCardModel {
   String? number;
@@ -64,10 +64,7 @@ class _CreditCardState extends State<CreditCard> {
       appBar: AppBar(
         title: const Text('Credit Card'),
         actions: <Widget>[
-          IconButton(
-            onPressed: _save,
-            icon: const Icon(Icons.check),
-          ),
+          IconButton(onPressed: _save, icon: const Icon(Icons.check)),
         ],
       ),
       body: SingleChildScrollView(
@@ -153,14 +150,29 @@ class _CreditCardState extends State<CreditCard> {
       FontAwesomeIcons.ccDinersClub.data,
       color: color,
     ),
-    CreditCardType.discover => Icon(FontAwesomeIcons.ccDiscover.data, color: color),
+    CreditCardType.discover => Icon(
+      FontAwesomeIcons.ccDiscover.data,
+      color: color,
+    ),
     CreditCardType.jcb => Icon(FontAwesomeIcons.ccJcb.data, color: color),
-    CreditCardType.unionpay => Icon(FontAwesomeIcons.creditCard.data, color: color),
-    CreditCardType.maestro => Icon(FontAwesomeIcons.creditCard.data, color: color),
+    CreditCardType.unionpay => Icon(
+      FontAwesomeIcons.creditCard.data,
+      color: color,
+    ),
+    CreditCardType.maestro => Icon(
+      FontAwesomeIcons.creditCard.data,
+      color: color,
+    ),
     CreditCardType.elo => Icon(FontAwesomeIcons.creditCard.data, color: color),
     CreditCardType.mir => Icon(FontAwesomeIcons.creditCard.data, color: color),
-    CreditCardType.hiper => Icon(FontAwesomeIcons.creditCard.data, color: color),
-    CreditCardType.hipercard => Icon(FontAwesomeIcons.creditCard.data, color: color),
+    CreditCardType.hiper => Icon(
+      FontAwesomeIcons.creditCard.data,
+      color: color,
+    ),
+    CreditCardType.hipercard => Icon(
+      FontAwesomeIcons.creditCard.data,
+      color: color,
+    ),
     CreditCardType.unknown => Icon(
       FontAwesomeIcons.solidCreditCard.data,
       color: color,

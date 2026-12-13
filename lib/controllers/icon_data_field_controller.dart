@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IconDataFieldController extends ValueNotifier<IconData?> {
   Map<String, IconData> _icons;
 
   IconDataFieldController({
     IconData? value,
-    Map<String, IconData> icons = const <String, IconData>{},
-  }) : _icons = icons,
-       super(value);
+    this._icons = const <String, IconData>{},
+  }) : super(value);
 
   IconDataFieldController.fromValue(IconDataFieldController controller)
     : _icons = controller.icons,

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folly_fields/controllers/integer_editing_controller.dart';
 import 'package:folly_fields/fields/string_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IntegerField extends StringField {
   IntegerField({

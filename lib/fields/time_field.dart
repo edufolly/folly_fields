@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:folly_fields/controllers/time_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TimeField extends BaseStatefulField<TimeOfDay, TimeEditingController> {
   final TimePickerEntryMode initialEntryMode;

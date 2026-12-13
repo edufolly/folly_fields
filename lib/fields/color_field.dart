@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:folly_fields/controllers/color_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ColorField extends BaseStatefulField<Color, ColorEditingController> {
   ColorField({
@@ -62,13 +62,51 @@ class ColorField extends BaseStatefulField<Color, ColorEditingController> {
         return AlertDialog(
           content: SingleChildScrollView(
             child: ColorPicker(
-              pickerColor:
+              color:
                   controller.data ??
                   controller.pickerColor.value ??
                   Colors.transparent,
               onColorChanged: (Color value) =>
                   controller.pickerColor.value = value,
-              portraitOnly: true,
+              pickersEnabled: const <ColorPickerType, bool>{
+                ColorPickerType.both: false,
+                ColorPickerType.primary: true,
+                ColorPickerType.accent: true,
+                ColorPickerType.bw: false,
+                ColorPickerType.custom: false,
+                ColorPickerType.customSecondary: false,
+                ColorPickerType.wheel: true,
+              },
+              pickerTypeLabels: const <ColorPickerType, String>{
+                ColorPickerType.primary: 'Primárias',
+                ColorPickerType.accent: 'Destaque',
+                ColorPickerType.wheel: 'Livre',
+              },
+              enableOpacity: true,
+              showColorCode: true,
+              colorCodeHasColor: true,
+              mainAxisSize: MainAxisSize.min,
+              padding: EdgeInsets.zero,
+              width: 36,
+              height: 36,
+              borderRadius: 8,
+              wheelDiameter: 220,
+              heading: Text(
+                'Cor',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subheading: Text(
+                'Tonalidade',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              wheelSubheading: Text(
+                'Tonalidade',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              opacitySubheading: Text(
+                'Opacidade',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
           ),
           actions: <Widget>[
