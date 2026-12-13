@@ -3,8 +3,9 @@ name: Main CI
 # A push to main with a version that is not on pub.dev yet tests and builds
 # everything, tags the commit, publishes it (publish.yml, through OIDC), then
 # creates the GitHub release and deploys the example to GitHub Pages. Without
-# a new version every job is skipped. Any failed job can be re-run: the tag
-# and the publication are skipped when they already exist.
+# a new version every job is skipped. Use "Re-run failed jobs" to recover a
+# failed release: the tag and the publication are skipped when they already
+# exist, and the artifacts last 7 days.
 on:
   push:
     branches: [ main ]
@@ -298,8 +299,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.boot.outputs.version }}
         run: |
-          SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" \
-            --jq .object.sha 2>/dev/null || true)
+          # matching-refs answers [] (not 404) when the tag does not exist.
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .object.sha")
           if [ -z "$SHA" ]; then
             gh api "repos/$GITHUB_REPOSITORY/git/refs" \
               -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
@@ -328,15 +330,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.boot.outputs.version }}
         run: |
-          START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          # Margin for the runner clock against the server's.
+          START=$(date -u -d '-2 minutes' +%Y-%m-%dT%H:%M:%SZ)
+          URL=$(gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG")
+          RUN=$(echo "$URL" | grep -o 'actions/runs/[0-9]*' | grep -o '[0-9]*$' || true)
           for i in $(seq 1 20); do
+            [ -n "$RUN" ] && break
             sleep 5
             RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml \
               --event workflow_dispatch --branch "$TAG" --limit 5 \
               --json databaseId,createdAt \
               --jq "[.[] | select(.createdAt >= \"$START\")][0].databaseId // empty")
-            [ -n "$RUN" ] && break
           done
           if [ -z "$RUN" ]; then
             echo "::error::The publish.yml run did not start."

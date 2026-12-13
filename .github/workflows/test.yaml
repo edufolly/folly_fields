@@ -25,10 +25,13 @@ jobs:
   ###########
   # Test CI #
   ###########
+  # Also on every pull request to main: it is the required check there, and a
+  # skipped run would count as passing.
   check:
     name: Test CI
     if: >-
       github.event_name == 'push' ||
+      github.base_ref == 'main' ||
       github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20

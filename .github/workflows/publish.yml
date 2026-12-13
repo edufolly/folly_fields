@@ -75,10 +75,15 @@ jobs:
       # upload, with the Flutter SDK's own pub.
       - name: Publishing Flutter Package
         if: steps.version.outputs.publish == 'true'
+        shell: bash
         run: |
           PUB_TOKEN=$(curl --silent --show-error --fail \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://pub.dev" | jq -r .value)
+          if [ -z "$PUB_TOKEN" ] || [ "$PUB_TOKEN" = null ]; then
+            echo "::error::No OIDC token; check the id-token permission."
+            exit 1
+          fi
           echo "::add-mask::$PUB_TOKEN"
           export PUB_TOKEN
           flutter pub token add https://pub.dev --env-var PUB_TOKEN
