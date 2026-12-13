@@ -37,24 +37,24 @@ abstract class ResponsiveFormField<T> extends FormField<T> with Responsive {
     this.minHeight,
     super.key,
   }) : assert(
-         sizeExtraSmall == null || sizeExtraSmall > 0,
-         'sizeExtraSmall must be greater than zero.',
+         sizeExtraSmall == null || sizeExtraSmall >= 0,
+         'sizeExtraSmall must be equal or greater than zero.',
        ),
        assert(
-         sizeSmall == null || sizeSmall > 0,
-         'sizeSmall must be greater than zero.',
+         sizeSmall == null || sizeSmall >= 0,
+         'sizeSmall must be equal or greater than zero.',
        ),
        assert(
-         sizeMedium == null || sizeMedium > 0,
-         'sizeMedium must be greater than zero.',
+         sizeMedium == null || sizeMedium >= 0,
+         'sizeMedium must be equal or greater than zero.',
        ),
        assert(
-         sizeLarge == null || sizeLarge > 0,
-         'sizeLarge must be greater than zero.',
+         sizeLarge == null || sizeLarge >= 0,
+         'sizeLarge must be equal or greater than zero.',
        ),
        assert(
-         sizeExtraLarge == null || sizeExtraLarge > 0,
-         'sizeExtraLarge must be greater than zero.',
+         sizeExtraLarge == null || sizeExtraLarge >= 0,
+         'sizeExtraLarge must be equal or greater than zero.',
        ),
        assert(
          minHeight == null || minHeight >= 0,

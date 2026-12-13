@@ -26,15 +26,14 @@ class WidgetImageRenderer<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       key: controller._globalKey,
-      child: ValueListenableBuilder<_InternalHolder<T?>>(
-        valueListenable: controller,
+      child: ListenableBuilder(
+        listenable: controller,
         child: child,
-        builder:
-            (BuildContext context, _InternalHolder<T?> value, Widget? child) {
-              WidgetsBinding.instance.endOfFrame.then((_) => _captureWidget());
+        builder: (BuildContext context, Widget? child) {
+          WidgetsBinding.instance.endOfFrame.then((_) => _captureWidget());
 
-              return builder(context, value.value, child);
-            },
+          return builder(context, controller.value, child);
+        },
       ),
     );
   }
@@ -51,13 +50,13 @@ class WidgetImageRenderer<T> extends StatelessWidget {
 
         if (boundary != null) {
           ui.Image image = await boundary.toImage(
-            pixelRatio: pixelRatio ?? MediaQuery.of(context).devicePixelRatio,
+            pixelRatio: pixelRatio ?? MediaQuery.devicePixelRatioOf(context),
           );
 
           ByteData? byteData = await image.toByteData(format: imageByteFormat);
 
           if (byteData != null) {
-            callback(byteData, controller.value.value);
+            callback(byteData, controller.value);
           } else {
             errorTag = 'null-byte-data';
           }
@@ -84,22 +83,25 @@ class WidgetImageRenderingException implements Exception {
   String toString() => tag;
 }
 
-class _InternalHolder<T> {
-  final T? value;
-
-  const _InternalHolder(this.value);
-}
-
-class WidgetImageController<T> extends ValueNotifier<_InternalHolder<T>> {
+/// Asks a [WidgetImageRenderer] to render [value] and capture the image.
+///
+/// It notifies on every [process] call, even with the same value, so each
+/// call produces a capture.
+class WidgetImageController<T> extends ChangeNotifier {
   final GlobalKey _globalKey = GlobalKey();
   bool _process = false;
+  T? _value;
 
-  WidgetImageController({T? value}) : super(_InternalHolder<T>(value));
+  WidgetImageController({this._value});
+
+  /// The value of the last [process] call, or the initial value.
+  T? get value => _value;
 
   bool process(T value) {
     if (!_process) {
       _process = true;
-      this.value = _InternalHolder<T>(value);
+      _value = value;
+      notifyListeners();
 
       return true;
     }

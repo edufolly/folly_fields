@@ -125,7 +125,6 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
   FocusNode? _focusNode;
 
   ValueNotifier<T?>? _updatePrefixIconNotifier;
-  bool fromButton = false;
 
   C get _effectiveController => widget.controller ?? _controller!;
 
@@ -217,12 +216,10 @@ class _BaseStatefulFieldState<T, C extends ValidatorEditingController<T?>>
               onPressed: widget.enabled && !widget.readOnly
                   ? () async {
                       try {
-                        fromButton = true;
                         T? value = await widget.selectData(
                           context: context,
                           controller: _effectiveController,
                         );
-                        fromButton = false;
                         if (value != null ||
                             (value == null && widget.clearOnCancel)) {
                           _effectiveController.data = value;

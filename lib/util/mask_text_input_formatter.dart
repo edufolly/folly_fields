@@ -32,23 +32,14 @@ class MaskTextInputFormatter implements TextInputFormatter {
     );
   }
 
-  TextEditingValue updateMask({
-    String mask = '',
-    Map<String, RegExp>? filter,
-    // bool clear = false,
-  }) {
+  TextEditingValue updateMask({String mask = '', Map<String, RegExp>? filter}) {
     _mask = mask;
-
-    // if (_mask.isEmpty) {
-    //   clear = true;
-    // }
 
     if (filter != null) _updateFilter(filter);
 
     _calcMaskLength();
 
     String unmaskedText = getUnmaskedText();
-    // final String unmaskedText = clear ? '' : getUnmaskedText();
 
     _resultTextMasked = '';
     _resultTextArray.clear();

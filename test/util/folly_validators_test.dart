@@ -329,6 +329,62 @@ void main() {
     }
   });
 
+  group('Validators multi-item collections', () {
+    Map<dynamic, List<bool>> domain = <dynamic, List<bool>>{
+      // value: [notNull, notEmpty, notBlank]
+      <dynamic>[1, 2]: <bool>[true, true, true],
+      <dynamic>[1, null]: <bool>[false, false, false],
+      <dynamic>[null, null]: <bool>[false, false, false],
+      <dynamic>['a', 'b']: <bool>[true, true, true],
+      <dynamic>['a', '']: <bool>[true, false, false],
+      <dynamic>['a', ' ']: <bool>[true, true, false],
+      <dynamic>{'a', null}: <bool>[false, false, false],
+      <dynamic>{'a', ' '}: <bool>[true, true, false],
+      <dynamic>['a', <dynamic>[]]: <bool>[true, false, false],
+      <dynamic>[
+        'a',
+        <dynamic>[null],
+      ]: <bool>[
+        false,
+        false,
+        false,
+      ],
+      <dynamic, dynamic>{'a': null}: <bool>[false, false, false],
+      <dynamic, dynamic>{'a': 1, 'b': 2}: <bool>[true, true, true],
+      <dynamic, dynamic>{'a': 1, 'b': null}: <bool>[false, false, false],
+      <dynamic, dynamic>{'a': 1, null: 2}: <bool>[false, false, false],
+      <dynamic, dynamic>{'a': 1, 'b': ''}: <bool>[true, false, false],
+      <dynamic, dynamic>{'a': 1, '': 2}: <bool>[true, false, false],
+      <dynamic, dynamic>{'a': 1, 'b': ' '}: <bool>[true, true, false],
+      <dynamic, dynamic>{'a': 1, ' ': 2}: <bool>[true, true, false],
+    };
+
+    for (final MapEntry<dynamic, List<bool>> e in domain.entries) {
+      test(
+        'notNull: ${(e.key as Object?).runtimeType} ${e.key} => ${e.value[0]}',
+        () => expect(FollyValidators.notNull(e.key) == null, e.value[0]),
+      );
+
+      test(
+        'notEmpty: ${(e.key as Object?).runtimeType} ${e.key} => ${e.value[1]}',
+        () => expect(FollyValidators.notEmpty(e.key) == null, e.value[1]),
+      );
+
+      test(
+        'notBlank: ${(e.key as Object?).runtimeType} ${e.key} => ${e.value[2]}',
+        () => expect(FollyValidators.notBlank(e.key) == null, e.value[2]),
+      );
+    }
+
+    test(
+      'Custom message',
+      () => expect(
+        FollyValidators.notNull(<dynamic>[1, null], msg: 'custom'),
+        'custom',
+      ),
+    );
+  });
+
   group('Validators intGTEZero', () {
     Map<int?, bool> intDomain = <int?, bool>{
       null: false,

@@ -48,18 +48,13 @@ class FollyValidators {
   static String? notNull(dynamic value, {String? msg}) {
     final String message = msg ?? FollyMessages.current.notNull;
 
+    bool invalid(dynamic it) => notNull(it, msg: message) != null;
+
     return switch (value) {
       null => message,
-      Iterable<dynamic> _ =>
-        value.length == 1 && notNull(value.first, msg: message) != null
-            ? message
-            : null,
+      Iterable<dynamic> _ => value.any(invalid) ? message : null,
       Map<dynamic, dynamic> _ =>
-        value.length == 1 &&
-                (notNull(value.keys.first, msg: message) != null ||
-                    notNull(value.values.first, msg: message) != null)
-            ? message
-            : null,
+        value.keys.any(invalid) || value.values.any(invalid) ? message : null,
       _ => null,
     };
   }
@@ -67,16 +62,14 @@ class FollyValidators {
   static String? notEmpty(dynamic value, {String? msg}) {
     final String message = msg ?? FollyMessages.current.stringNotEmpty;
 
+    bool invalid(dynamic it) => notEmpty(it, msg: message) != null;
+
     return switch (value) {
       null => message,
       Iterable<dynamic> _ =>
-        value.isEmpty || notEmpty(value.first, msg: message) != null
-            ? message
-            : null,
+        value.isEmpty || value.any(invalid) ? message : null,
       Map<dynamic, dynamic> _ =>
-        value.isEmpty ||
-                notEmpty(value.keys.first, msg: message) != null ||
-                notEmpty(value.values.first, msg: message) != null
+        value.isEmpty || value.keys.any(invalid) || value.values.any(invalid)
             ? message
             : null,
       _ => value.toString().isEmpty ? message : null,
@@ -86,19 +79,14 @@ class FollyValidators {
   static String? notBlank(dynamic value, {String? msg}) {
     final String message = msg ?? FollyMessages.current.stringNotBlank;
 
+    bool invalid(dynamic it) => notBlank(it, msg: message) != null;
+
     return switch (value) {
       null => message,
       Iterable<dynamic> _ =>
-        value.isEmpty ||
-                (value.length == 1 &&
-                    notBlank(value.first, msg: message) != null)
-            ? message
-            : null,
+        value.isEmpty || value.any(invalid) ? message : null,
       Map<dynamic, dynamic> _ =>
-        value.isEmpty ||
-                (value.length == 1 &&
-                    (notBlank(value.keys.first, msg: message) != null ||
-                        notBlank(value.values.first, msg: message) != null))
+        value.isEmpty || value.keys.any(invalid) || value.values.any(invalid)
             ? message
             : null,
       _ => value.toString().trim().isEmpty ? message : null,

@@ -52,16 +52,11 @@ class DropdownField<T, I extends Widget> extends ResponsiveFormField<T> {
          initialValue == null || controller == null,
          'initialValue or controller must be null.',
        ),
-       // assert(elevation != null),
-       // assert(iconSize != null),
-       // assert(isDense != null),
-       // assert(isExpanded != null),
        assert(
          itemHeight == null || itemHeight >= kMinInteractiveDimension,
          'itemHeight must be null or equal or greater '
          'kMinInteractiveDimension.',
        ),
-       // assert(autofocus != null),
        assert(
          label == null || labelWidget == null,
          'label or labelWidget must be null.',
@@ -121,7 +116,6 @@ class DropdownField<T, I extends Widget> extends ResponsiveFormField<T> {
                                  }
                                }
                              : null,
-                         // onTap: onTap,
                          elevation: elevation,
                          style: style,
                          icon: icon,

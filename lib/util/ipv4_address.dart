@@ -13,27 +13,27 @@ class Ipv4Address {
       assert(oc4 >= 0 && oc4 <= 255, 'Fourth octet must be between 0 and 255'),
       ip = (oc1 << 24) + (oc2 << 16) + (oc3 << 8) + oc4;
 
-  // TODO(edufolly): Refactor this code!
   factory Ipv4Address.fromList(List<dynamic> list, {String separator = '.'}) {
     if (list.length != 4) throw ArgumentError('invalidIpAddress');
     return Ipv4Address.fromString(list.join(separator), separator: separator);
   }
 
-  // TODO(edufolly): Refactor this code!
-  factory Ipv4Address.fromString(String? value, {String separator = '.'}) {
-    if (value == null || value.isEmpty) throw ArgumentError('invalidIpAddress');
+  factory Ipv4Address.fromString(String? value, {String separator = '.'}) =>
+      tryParse(value, separator: separator) ??
+      (throw ArgumentError('invalidIpAddress'));
+
+  static Ipv4Address? tryParse(String? value, {String separator = '.'}) {
+    if (value == null || value.isEmpty) return null;
 
     List<String> parts = value.split(separator);
 
-    if (parts.length != 4) throw ArgumentError('invalidIpAddress');
+    if (parts.length != 4) return null;
 
     List<int> ocs = <int>[];
 
     for (final String part in parts) {
       int? octet = int.tryParse(part);
-      if (octet == null || octet < 0 || octet > 255) {
-        throw ArgumentError('invalidIpAddress');
-      }
+      if (octet == null || octet < 0 || octet > 255) return null;
       ocs.add(octet);
     }
 

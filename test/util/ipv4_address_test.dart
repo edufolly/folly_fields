@@ -314,4 +314,40 @@ void main() {
       ),
     );
   });
+
+  group('IPv4 tryParse', () {
+    Map<String?, Ipv4Address?> domain = <String?, Ipv4Address?>{
+      null: null,
+      '': null,
+      ' ': null,
+      'a.b.c.d': null,
+      '1.2.3': null,
+      '1.2.3.4.5': null,
+      '256.0.0.0': null,
+      '0.0.0.-1': null,
+      '0.0.0.0': const Ipv4Address(0),
+      '192.168.0.1': const Ipv4Address.fromDecimals(192, 168, 0, 1),
+      '255.255.255.255': const Ipv4Address(4294967295),
+    };
+
+    for (final MapEntry<String?, Ipv4Address?> e in domain.entries) {
+      test(
+        'Testing "${e.key}" => ${e.value}',
+        () => expect(Ipv4Address.tryParse(e.key), e.value),
+      );
+    }
+
+    test(
+      'Custom separator',
+      () => expect(
+        Ipv4Address.tryParse('10-0-0-1', separator: '-'),
+        const Ipv4Address.fromDecimals(10, 0, 0, 1),
+      ),
+    );
+
+    test(
+      'Default separator rejects other separators',
+      () => expect(Ipv4Address.tryParse('10-0-0-1'), isNull),
+    );
+  });
 }
