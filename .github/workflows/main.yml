@@ -1,7 +1,25 @@
 name: Main CI
+
+# A push to main with a version that is not on pub.dev yet tests and builds
+# everything, tags the commit, publishes it (publish.yml, through OIDC), then
+# creates the GitHub release and deploys the example to GitHub Pages. Without
+# a new version every job is skipped. Any failed job can be re-run: the tag
+# and the publication are skipped when they already exist.
 on:
   push:
     branches: [ main ]
+
+permissions:
+  contents: read
+
+# Releases run one at a time and are never canceled halfway.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  # Flutter used by every job; keep it in step with the pubspec constraints.
+  FLUTTER_VERSION: 3.50.x
 
 jobs:
   ########
@@ -12,42 +30,62 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      version: ${{ steps.version-step.outputs.version }}
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Check Pubspec Version
-        id: version-step
+      - name: Check Version
+        id: version
         run: |
-          VERSION=$(grep 'version:' pubspec.yaml | cut -c 10- | cut -f 1 -d '+')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          URL=$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/latest
-          LATEST=$(curl --silent "$URL" | jq -r .name)
-          if [ "$LATEST" == "v$VERSION" ]; then
-            echo "Version already used: $VERSION"
+          VERSION=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          URL="https://pub.dev/api/packages/folly_fields/versions/$VERSION"
+          STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --retry 3 --retry-all-errors "$URL")
+          case "$STATUS" in
+            200) echo "::notice::$VERSION is already on pub.dev; nothing to release."
+                 echo "release=false" >> "$GITHUB_OUTPUT"
+                 exit 0 ;;
+            404) ;;
+            *) echo "::error::pub.dev answered $STATUS for $VERSION."
+               exit 1 ;;
+          esac
+          if ! grep -q "^## \[$VERSION\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no entry for $VERSION."
             exit 1
           fi
+          EXAMPLE=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' example/pubspec.yaml)
+          if [ "$EXAMPLE" != "$VERSION" ]; then
+            echo "::error::example/pubspec.yaml has $EXAMPLE, not $VERSION."
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
 
 
-  ###################
-  # Tests & Release #
-  ###################
+  #########
+  # Tests #
+  #########
   tests:
-    name: Tests & Release
+    name: Tests
     needs: [ boot ]
+    if: needs.boot.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Flutter Environment
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
       - name: Install lcov
@@ -55,7 +93,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update -y
-          sudo apt install -y lcov
+          sudo apt-get install -y lcov
 
       - name: Flutter Config
         timeout-minutes: 2
@@ -75,6 +113,9 @@ jobs:
             -r github \
             -j $(grep -c processor /proc/cpuinfo)
 
+      - name: Flutter Publish Dry Run
+        run: flutter pub publish --dry-run
+
       - name: Creating Test Coverage HTML
         run: |
           genhtml coverage/lcov.info \
@@ -85,87 +126,49 @@ jobs:
             --header-title "Folly Fields" \
             --dark-mode
 
-      - name: Compress Test Coverage
-        run: tar -cvzf folly-fields-test-coverage.tar.gz coverage
-
       - name: Upload Test Coverage Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: folly-fields-test-coverage
-          path: folly-fields-test-coverage.tar.gz
-          retention-days: 1
-
-      - name: Publishing Flutter Package
-        uses: k-paxian/dart-package-publisher@master
-        with:
-          accessToken: ${{ secrets.OAUTH_ACCESS_TOKEN }}
-          refreshToken: ${{ secrets.OAUTH_REFRESH_TOKEN }}
-          skipTests: true
-          format: false
-          flutter: true
-          flutterBranch: stable
-
-      - name: Creating a GitHub Tag
-        uses: mathieudutour/github-tag-action@v6.2
-        with:
-          custom_tag: ${{ needs.boot.outputs.version }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create a GitHub Release
-        uses: ncipollo/release-action@v1
-        with:
-          tag: v${{ needs.boot.outputs.version }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          allowUpdates: true
+          path: coverage
+          retention-days: 7
 
 
-  #######################
-  # Deploy GitHub Pages #
-  #######################
+  #############
+  # Build Web #
+  #############
   build-web:
-    name: Deploy GitHub Pages
-    needs: [ tests ]
+    name: Web Build
+    needs: [ boot ]
+    if: needs.boot.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Flutter Environment
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
       - name: Flutter Config
         run: flutter config --enable-web --no-analytics
 
-      - name: Flutter Pub Get
-        run: flutter pub get
-
       - name: Flutter Build Web
         working-directory: example
         run: flutter build web --base-href /folly_fields/
 
-      - name: Download Artifact
-        uses: actions/download-artifact@v7
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: folly-fields-test-coverage
+          name: folly-fields-example-web
           path: example/build/web
-
-      - name: Decompress Test Coverage
-        working-directory: example/build/web
-        run: |
-          tar -xvzf folly-fields-test-coverage.tar.gz
-          rm -f folly-fields-test-coverage.tar.gz
-
-      - name: Publishing to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          publish_dir: ./example/build/web
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          retention-days: 7
 
 
   #################
@@ -173,26 +176,25 @@ jobs:
   #################
   build-windows:
     name: Windows Native Build
-    needs: [ boot, tests ]
+    needs: [ boot ]
+    if: needs.boot.outputs.release == 'true'
     runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 20
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Flutter Environment
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
       - name: Flutter Config
         run: flutter config --enable-windows-desktop --no-analytics
-
-      - name: Flutter Pub Get
-        run: flutter pub get
 
       - name: Flutter Build Windows Native
         working-directory: example
@@ -202,13 +204,12 @@ jobs:
         working-directory: example
         run: Compress-Archive build/windows/x64/runner/Release/* folly-fields-example-windows.zip
 
-      - name: Adding Zip to GitHub Release
-        uses: ncipollo/release-action@v1
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
         with:
-          tag: v${{ needs.boot.outputs.version }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          allowUpdates: true
-          artifacts: "example/*.zip"
+          name: folly-fields-example-windows
+          path: example/folly-fields-example-windows.zip
+          retention-days: 7
 
 
   ###############
@@ -216,33 +217,32 @@ jobs:
   ###############
   build-linux:
     name: Linux Native Build
-    needs: [ boot, tests ]
+    needs: [ boot ]
+    if: needs.boot.outputs.release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 20
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Dependencies
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update -y
-          sudo apt install -y clang cmake curl libgtk-3-dev ninja-build pkg-config unzip xvfb
+          sudo apt-get install -y clang cmake libgtk-3-dev ninja-build pkg-config
 
       - name: Flutter Environment
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
       - name: Flutter Config
         run: flutter config --enable-linux-desktop --no-analytics
-
-      - name: Flutter Pub Get
-        run: flutter pub get
 
       - name: Flutter Build Linux Native
         working-directory: example
@@ -250,66 +250,154 @@ jobs:
 
       - name: Compress Flutter Build
         working-directory: example
-        run: tar -cvzf folly-fields-example-linux.tar.gz build/linux/x64/release/bundle
+        run: tar -czf folly-fields-example-linux.tar.gz build/linux/x64/release/bundle
 
-      - name: Adding AppImage to GitHub Release
-        uses: ncipollo/release-action@v1
-        with:
-          tag: v${{ needs.boot.outputs.version }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          allowUpdates: true
-          artifacts: "example/*.tar.gz"
+      # appimagetool 1.9.1, checked by its sha256.
+      - name: Build App Image
+        env:
+          APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          ARCH: x86_64
+        working-directory: example
+        run: |
+          curl --silent --show-error --fail --location --retry 3 \
+            --output appimagetool "$APPIMAGETOOL_URL"
+          echo "$APPIMAGETOOL_SHA256  appimagetool" | sha256sum --check
+          chmod a+x appimagetool
+          mkdir -p AppDir/usr/bin
+          cp -r build/linux/x64/release/bundle/. AppDir/usr/bin/
+          cp linux/appimage/folly-fields-example.desktop AppDir/
+          cp web/icons/Icon-192.png AppDir/folly-fields-example.png
+          ln -s usr/bin/example AppDir/AppRun
+          ./appimagetool AppDir folly-fields-example.AppImage
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: folly-fields-example-linux
-          path: example/folly-fields-example-linux.tar.gz
-          retention-days: 1
+          path: |
+            example/folly-fields-example-linux.tar.gz
+            example/folly-fields-example.AppImage
+          retention-days: 7
 
 
-  ##########################
-  # Deploy Linux App Image #
-  ##########################
-  deploy-linux-app-image:
-    name: Deploy Linux App Image
-    needs: [ boot, build-linux ]
+  #######
+  # Tag #
+  #######
+  tag:
+    name: Tag
+    needs: [ boot, tests, build-web, build-windows, build-linux ]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - name: Code Checkout
-        uses: actions/checkout@v6
-
-      - name: Install Dependencies
+      - name: Create the Tag
         env:
-          DEBIAN_FRONTEND: noninteractive
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.boot.outputs.version }}
         run: |
-          sudo apt-get update -y
-          sudo apt install -y libfuse2
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" \
+            --jq .object.sha 2>/dev/null || true)
+          if [ -z "$SHA" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" > /dev/null
+            echo "Created $TAG on $GITHUB_SHA."
+          elif [ "$SHA" = "$GITHUB_SHA" ]; then
+            echo "$TAG already points to $GITHUB_SHA."
+          else
+            echo "::error::$TAG already points to $SHA, not $GITHUB_SHA."
+            exit 1
+          fi
 
-      - name: Download Artifact
-        uses: actions/download-artifact@v6
+
+  ###########
+  # Publish #
+  ###########
+  publish:
+    name: Publish
+    needs: [ boot, tag ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+    steps:
+      - name: Run publish.yml on the Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.boot.outputs.version }}
+        run: |
+          START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          for i in $(seq 1 20); do
+            sleep 5
+            RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish.yml \
+              --event workflow_dispatch --branch "$TAG" --limit 5 \
+              --json databaseId,createdAt \
+              --jq "[.[] | select(.createdAt >= \"$START\")][0].databaseId // empty")
+            [ -n "$RUN" ] && break
+          done
+          if [ -z "$RUN" ]; then
+            echo "::error::The publish.yml run did not start."
+            exit 1
+          fi
+          echo "Watching $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          gh run watch "$RUN" --repo "$GITHUB_REPOSITORY" --interval 15 --exit-status
+
+
+  ###########
+  # Release #
+  ###########
+  release:
+    name: GitHub Release
+    needs: [ boot, publish ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
         with:
-          name: folly-fields-example-linux
+          pattern: folly-fields-example-{linux,windows}
+          merge-multiple: true
 
-      - name: Decompress Flutter Build
-        run: tar -xvzf folly-fields-example-linux.tar.gz
-
-      - name: Build App Image
-        run: |
-          mkdir -p AppDir/usr/bin
-          cp -r build/linux/x64/release/bundle/. AppDir/usr/bin/
-          ln -sr AppDir/usr/bin/example AppDir/folly-fields-example
-          wget -q -O appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod a+x appimagetool
-          ./appimagetool AppDir folly-fields-example.AppImage
-
-      - name: Adding AppImage to GitHub Release
+      - name: Create a GitHub Release
         uses: ncipollo/release-action@v1
         with:
           tag: v${{ needs.boot.outputs.version }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ github.token }}
           allowUpdates: true
-          artifacts: "*.AppImage"
+          artifacts: "*.zip,*.tar.gz,*.AppImage"
+          body: "See the [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)."
+
+
+  #######################
+  # Deploy GitHub Pages #
+  #######################
+  pages:
+    name: Deploy GitHub Pages
+    needs: [ boot, publish ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Example
+        uses: actions/download-artifact@v8
+        with:
+          name: folly-fields-example-web
+          path: site
+
+      - name: Download Test Coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: folly-fields-test-coverage
+          path: site/coverage
+
+      - name: Publishing to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          publish_dir: ./site
+          github_token: ${{ github.token }}

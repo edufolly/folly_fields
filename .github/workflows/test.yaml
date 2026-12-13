@@ -3,20 +3,46 @@ name: Test CI
 on:
   push:
     branches-ignore: [ 'main' ]
+  pull_request:
+
+# Every job reads only; none of them pushes.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Flutter used by every job; keep it in step with the pubspec constraints.
+  FLUTTER_VERSION: 3.50.x
 
 jobs:
+  # Branches of this repository already run on push, so their pull requests
+  # only add the platform builds; pull requests from forks run everything.
+
+  ###########
+  # Test CI #
+  ###########
   check:
     name: Test CI
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Code Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Flutter Environment
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: false
 
       - name: Flutter Config
@@ -26,6 +52,10 @@ jobs:
       - name: Flutter Pub Get
         timeout-minutes: 5
         run: flutter pub get
+
+      - name: Dart Format
+        timeout-minutes: 2
+        run: dart format --output=none --set-exit-if-changed .
 
       - name: Dart Analyze
         timeout-minutes: 2
@@ -39,3 +69,130 @@ jobs:
 
       - name: Flutter Publish Dry Run
         run: flutter pub publish --dry-run
+
+  ################
+  # Chrome Tests #
+  ################
+  chrome:
+    name: Chrome Tests
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Flutter Environment
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Flutter Config
+        timeout-minutes: 2
+        run: flutter config --no-analytics
+
+      - name: Flutter Pub Get
+        timeout-minutes: 5
+        run: flutter pub get
+
+      - name: Flutter Test on Chrome
+        run: flutter test --platform chrome -r github
+
+  #############
+  # Web Build #
+  #############
+  web:
+    name: Web Build
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Flutter Environment
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Flutter Config
+        run: flutter config --enable-web --no-analytics
+
+      - name: Flutter Build Web
+        working-directory: example
+        run: flutter build web --base-href /folly_fields/
+
+  ###################
+  # Platform Builds #
+  ###################
+  # The example on every platform, before a pull request reaches main.
+  platforms:
+    name: ${{ matrix.name }} Build
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Android
+            os: ubuntu-latest
+            build: apk --debug
+          - name: Linux
+            os: ubuntu-latest
+            build: linux
+          - name: Windows
+            os: windows-latest
+            build: windows
+          - name: iOS
+            os: macos-latest
+            build: ios --no-codesign
+          - name: macOS
+            os: macos-latest
+            build: macos
+    steps:
+      - name: Code Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Java Environment
+        if: matrix.name == 'Android'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Linux Dependencies
+        if: matrix.name == 'Linux'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y clang cmake libgtk-3-dev ninja-build pkg-config
+
+      - name: Flutter Environment
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Flutter Config
+        run: flutter config --no-analytics
+
+      - name: Flutter Build
+        working-directory: example
+        run: flutter build ${{ matrix.build }}
