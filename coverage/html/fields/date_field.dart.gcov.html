@@ -1,0 +1,167 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - Folly Fields - fields/date_field.dart</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">Folly Fields</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory fields">fields</a> - date_field.dart</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">Folly Fields</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">14</td>
+            <td class="headerCovTableEntry">14</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-13 20:33:40</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : import 'package:folly_fields/controllers/date_editing_controller.dart';</span>
+<span id="L2"><span class="lineNum">       2</span>              : import 'package:folly_fields/fields/base_stateful_field.dart';</span>
+<span id="L3"><span class="lineNum">       3</span>              : import 'package:folly_fields/src/field_helpers.dart';</span>
+<span id="L4"><span class="lineNum">       4</span>              : import 'package:material_ui/material_ui.dart';</span>
+<span id="L5"><span class="lineNum">       5</span>              : </span>
+<span id="L6"><span class="lineNum">       6</span>              : class DateField extends BaseStatefulField&lt;DateTime, DateEditingController&gt; {</span>
+<span id="L7"><span class="lineNum">       7</span>              :   final DatePickerEntryMode initialEntryMode;</span>
+<span id="L8"><span class="lineNum">       8</span>              :   final DatePickerMode initialDatePickerMode;</span>
+<span id="L9"><span class="lineNum">       9</span>              :   final DateTime? firstDate;</span>
+<span id="L10"><span class="lineNum">      10</span>              :   final DateTime? lastDate;</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              :   /// The locale of the date format. Null uses the current `intl` locale.</span>
+<span id="L13"><span class="lineNum">      13</span>              :   final String? locale;</span>
+<span id="L14"><span class="lineNum">      14</span>              :   final String dateFormat;</span>
+<span id="L15"><span class="lineNum">      15</span>              :   final String mask;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           3 :   const DateField({</span></span>
+<span id="L18"><span class="lineNum">      18</span>              :     this.initialEntryMode = DatePickerEntryMode.calendar,</span>
+<span id="L19"><span class="lineNum">      19</span>              :     this.initialDatePickerMode = DatePickerMode.day,</span>
+<span id="L20"><span class="lineNum">      20</span>              :     this.firstDate,</span>
+<span id="L21"><span class="lineNum">      21</span>              :     this.lastDate,</span>
+<span id="L22"><span class="lineNum">      22</span>              :     this.locale,</span>
+<span id="L23"><span class="lineNum">      23</span>              :     this.dateFormat = 'dd/MM/yyyy',</span>
+<span id="L24"><span class="lineNum">      24</span>              :     this.mask = 'B#/D#/####',</span>
+<span id="L25"><span class="lineNum">      25</span>              :     super.suffixIconData = Icons.calendar_today,</span>
+<span id="L26"><span class="lineNum">      26</span>              :     super.labelPrefix,</span>
+<span id="L27"><span class="lineNum">      27</span>              :     super.label,</span>
+<span id="L28"><span class="lineNum">      28</span>              :     super.labelWidget,</span>
+<span id="L29"><span class="lineNum">      29</span>              :     super.controller,</span>
+<span id="L30"><span class="lineNum">      30</span>              :     super.validator,</span>
+<span id="L31"><span class="lineNum">      31</span>              :     super.textAlign = TextAlign.start,</span>
+<span id="L32"><span class="lineNum">      32</span>              :     super.onSaved,</span>
+<span id="L33"><span class="lineNum">      33</span>              :     super.initialValue,</span>
+<span id="L34"><span class="lineNum">      34</span>              :     super.enabled = true,</span>
+<span id="L35"><span class="lineNum">      35</span>              :     super.autoValidateMode = AutovalidateMode.disabled,</span>
+<span id="L36"><span class="lineNum">      36</span>              :     super.onChanged,</span>
+<span id="L37"><span class="lineNum">      37</span>              :     super.focusNode,</span>
+<span id="L38"><span class="lineNum">      38</span>              :     super.textInputAction,</span>
+<span id="L39"><span class="lineNum">      39</span>              :     super.onFieldSubmitted,</span>
+<span id="L40"><span class="lineNum">      40</span>              :     super.scrollPadding = const EdgeInsets.all(20),</span>
+<span id="L41"><span class="lineNum">      41</span>              :     super.enableInteractiveSelection = true,</span>
+<span id="L42"><span class="lineNum">      42</span>              :     super.readOnly = false,</span>
+<span id="L43"><span class="lineNum">      43</span>              :     super.style,</span>
+<span id="L44"><span class="lineNum">      44</span>              :     super.decoration,</span>
+<span id="L45"><span class="lineNum">      45</span>              :     super.padding = const EdgeInsets.all(8),</span>
+<span id="L46"><span class="lineNum">      46</span>              :     super.hintText,</span>
+<span id="L47"><span class="lineNum">      47</span>              :     super.contentPadding,</span>
+<span id="L48"><span class="lineNum">      48</span>              :     super.counterText,</span>
+<span id="L49"><span class="lineNum">      49</span>              :     super.prefix,</span>
+<span id="L50"><span class="lineNum">      50</span>              :     super.prefixIcon,</span>
+<span id="L51"><span class="lineNum">      51</span>              :     super.onTap,</span>
+<span id="L52"><span class="lineNum">      52</span>              :     super.required = true,</span>
+<span id="L53"><span class="lineNum">      53</span>              :     super.clearOnCancel = false,</span>
+<span id="L54"><span class="lineNum">      54</span>              :     super.clearable,</span>
+<span id="L55"><span class="lineNum">      55</span>              :     super.lostFocus,</span>
+<span id="L56"><span class="lineNum">      56</span>              :     super.sizeExtraSmall,</span>
+<span id="L57"><span class="lineNum">      57</span>              :     super.sizeSmall,</span>
+<span id="L58"><span class="lineNum">      58</span>              :     super.sizeMedium,</span>
+<span id="L59"><span class="lineNum">      59</span>              :     super.sizeLarge,</span>
+<span id="L60"><span class="lineNum">      60</span>              :     super.sizeExtraLarge,</span>
+<span id="L61"><span class="lineNum">      61</span>              :     super.minHeight,</span>
+<span id="L62"><span class="lineNum">      62</span>              :     super.key,</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           6 :   }) : super(maxLength: mask.length);</span></span>
+<span id="L64"><span class="lineNum">      64</span>              : </span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           3 :   @override</span></span>
+<span id="L66"><span class="lineNum">      66</span>              :   DateEditingController createController(DateTime? value) =&gt;</span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           3 :       DateEditingController(</span></span>
+<span id="L68"><span class="lineNum">      68</span>              :         value: value,</span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           3 :         locale: locale,</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           3 :         dateFormat: dateFormat,</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           3 :         mask: mask,</span></span>
+<span id="L72"><span class="lineNum">      72</span>              :       );</span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           2 :   @override</span></span>
+<span id="L75"><span class="lineNum">      75</span>              :   Future&lt;DateTime?&gt; selectData({</span>
+<span id="L76"><span class="lineNum">      76</span>              :     required BuildContext context,</span>
+<span id="L77"><span class="lineNum">      77</span>              :     required DateEditingController controller,</span>
+<span id="L78"><span class="lineNum">      78</span>              :   }) {</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           4 :     final DateTime first = firstDate ?? DateTime(1900);</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           4 :     final DateTime last = lastDate ?? DateTime(2100);</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           2 :     return showDatePicker(</span></span>
+<span id="L83"><span class="lineNum">      83</span>              :       context: context,</span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           5 :       initialDate: clampDate(controller.data ?? DateTime.now(), first, last),</span></span>
+<span id="L85"><span class="lineNum">      85</span>              :       firstDate: first,</span>
+<span id="L86"><span class="lineNum">      86</span>              :       lastDate: last,</span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           2 :       initialEntryMode: initialEntryMode,</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           2 :       initialDatePickerMode: initialDatePickerMode,</span></span>
+<span id="L89"><span class="lineNum">      89</span>              :     );</span>
+<span id="L90"><span class="lineNum">      90</span>              :   }</span>
+<span id="L91"><span class="lineNum">      91</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

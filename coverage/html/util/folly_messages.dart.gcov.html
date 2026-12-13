@@ -1,0 +1,684 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - Folly Fields - util/folly_messages.dart</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">Folly Fields</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory util">util</a> - folly_messages.dart</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">Folly Fields</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">98.5&nbsp;%</td>
+            <td class="headerCovTableEntry">137</td>
+            <td class="headerCovTableEntry">135</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-13 20:33:40</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : import 'package:flutter/foundation.dart';</span>
+<span id="L2"><span class="lineNum">       2</span>              : import 'package:flutter/widgets.dart';</span>
+<span id="L3"><span class="lineNum">       3</span>              : import 'package:intl/intl.dart';</span>
+<span id="L4"><span class="lineNum">       4</span>              : </span>
+<span id="L5"><span class="lineNum">       5</span>              : /// Signature of a function that picks one message of [FollyMessages].</span>
+<span id="L6"><span class="lineNum">       6</span>              : typedef FollyMessageGetter = String Function(FollyMessages messages);</span>
+<span id="L7"><span class="lineNum">       7</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              : /// All messages shown by folly_fields.</span>
+<span id="L9"><span class="lineNum">       9</span>              : ///</span>
+<span id="L10"><span class="lineNum">      10</span>              : /// Each message is a template in the format of the sprintf package. A message</span>
+<span id="L11"><span class="lineNum">      11</span>              : /// that takes arguments uses positional arguments, such as `%1$s`, so a</span>
+<span id="L12"><span class="lineNum">      12</span>              : /// translation can change their order. A literal `%` is written `%%` in a</span>
+<span id="L13"><span class="lineNum">      13</span>              : /// message that takes arguments. Use `follyFormat` to fill a template.</span>
+<span id="L14"><span class="lineNum">      14</span>              : ///</span>
+<span id="L15"><span class="lineNum">      15</span>              : /// Add [FollyMessages.delegate] to the localization delegates of the app to</span>
+<span id="L16"><span class="lineNum">      16</span>              : /// pick the messages by locale. Code that has no [BuildContext], such as the</span>
+<span id="L17"><span class="lineNum">      17</span>              : /// validators, reads [FollyMessages.current], which the delegate updates</span>
+<span id="L18"><span class="lineNum">      18</span>              : /// whenever it loads a locale.</span>
+<span id="L19"><span class="lineNum">      19</span>              : @immutable</span>
+<span id="L20"><span class="lineNum">      20</span>              : class FollyMessages {</span>
+<span id="L21"><span class="lineNum">      21</span>              :   // Fields</span>
+<span id="L22"><span class="lineNum">      22</span>              :   /// Default message of a required field left empty.</span>
+<span id="L23"><span class="lineNum">      23</span>              :   final String fieldRequired;</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              :   /// Invalid or empty CEP.</span>
+<span id="L26"><span class="lineNum">      26</span>              :   final String cepRequired;</span>
+<span id="L27"><span class="lineNum">      27</span>              : </span>
+<span id="L28"><span class="lineNum">      28</span>              :   /// Invalid or empty CEST.</span>
+<span id="L29"><span class="lineNum">      29</span>              :   final String cestRequired;</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              :   /// Invalid or empty CNAE.</span>
+<span id="L32"><span class="lineNum">      32</span>              :   final String cnaeRequired;</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span>              :   /// Invalid or empty CNPJ.</span>
+<span id="L35"><span class="lineNum">      35</span>              :   final String cnpjRequired;</span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              :   /// Invalid or empty CPF.</span>
+<span id="L38"><span class="lineNum">      38</span>              :   final String cpfRequired;</span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span>              :   /// Invalid or empty CPF or CNPJ.</span>
+<span id="L41"><span class="lineNum">      41</span>              :   final String cpfCnpjRequired;</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span>              :   /// Invalid card security code. %1$s: the code name (CVV, CVC...).</span>
+<span id="L44"><span class="lineNum">      44</span>              :   final String creditCardCodeRequired;</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              :   /// Invalid or empty card expiration date.</span>
+<span id="L47"><span class="lineNum">      47</span>              :   final String creditCardExpirationRequired;</span>
+<span id="L48"><span class="lineNum">      48</span>              : </span>
+<span id="L49"><span class="lineNum">      49</span>              :   /// Invalid or empty card number.</span>
+<span id="L50"><span class="lineNum">      50</span>              :   final String creditCardNumberRequired;</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              :   /// Invalid or empty e-mail.</span>
+<span id="L53"><span class="lineNum">      53</span>              :   final String emailRequired;</span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span>              :   /// Invalid IPv4 address.</span>
+<span id="L56"><span class="lineNum">      56</span>              :   final String ipv4Invalid;</span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              :   /// Invalid or empty license plate.</span>
+<span id="L59"><span class="lineNum">      59</span>              :   final String licencePlateRequired;</span>
+<span id="L60"><span class="lineNum">      60</span>              : </span>
+<span id="L61"><span class="lineNum">      61</span>              :   /// Invalid or empty MAC address.</span>
+<span id="L62"><span class="lineNum">      62</span>              :   final String macAddressRequired;</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span>              :   /// Invalid or empty mobile phone.</span>
+<span id="L65"><span class="lineNum">      65</span>              :   final String mobilePhoneRequired;</span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              :   /// Invalid or empty NCM.</span>
+<span id="L68"><span class="lineNum">      68</span>              :   final String ncmRequired;</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span>              :   /// Invalid or empty phone.</span>
+<span id="L71"><span class="lineNum">      71</span>              :   final String phoneRequired;</span>
+<span id="L72"><span class="lineNum">      72</span>              : </span>
+<span id="L73"><span class="lineNum">      73</span>              :   /// Label of the add button of ListField.</span>
+<span id="L74"><span class="lineNum">      74</span>              :   final String listAdd;</span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span>              :   /// Question asked before deleting an item of ListField.</span>
+<span id="L77"><span class="lineNum">      77</span>              :   final String listDeleteConfirm;</span>
+<span id="L78"><span class="lineNum">      78</span>              : </span>
+<span id="L79"><span class="lineNum">      79</span>              :   // Color picker</span>
+<span id="L80"><span class="lineNum">      80</span>              :   /// Heading of the color picker dialog.</span>
+<span id="L81"><span class="lineNum">      81</span>              :   final String colorPickerHeading;</span>
+<span id="L82"><span class="lineNum">      82</span>              : </span>
+<span id="L83"><span class="lineNum">      83</span>              :   /// Tab with the Material primary colors.</span>
+<span id="L84"><span class="lineNum">      84</span>              :   final String colorPickerPrimary;</span>
+<span id="L85"><span class="lineNum">      85</span>              : </span>
+<span id="L86"><span class="lineNum">      86</span>              :   /// Tab with the Material accent colors.</span>
+<span id="L87"><span class="lineNum">      87</span>              :   final String colorPickerAccent;</span>
+<span id="L88"><span class="lineNum">      88</span>              : </span>
+<span id="L89"><span class="lineNum">      89</span>              :   /// Tab with the color wheel.</span>
+<span id="L90"><span class="lineNum">      90</span>              :   final String colorPickerWheel;</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span>              :   /// Heading of the color shades.</span>
+<span id="L93"><span class="lineNum">      93</span>              :   final String colorPickerShade;</span>
+<span id="L94"><span class="lineNum">      94</span>              : </span>
+<span id="L95"><span class="lineNum">      95</span>              :   /// Heading of the opacity slider.</span>
+<span id="L96"><span class="lineNum">      96</span>              :   final String colorPickerOpacity;</span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span>              :   /// Button of the color picker dialog that clears the field.</span>
+<span id="L99"><span class="lineNum">      99</span>              :   final String colorPickerClear;</span>
+<span id="L100"><span class="lineNum">     100</span>              : </span>
+<span id="L101"><span class="lineNum">     101</span>              :   // Widgets</span>
+<span id="L102"><span class="lineNum">     102</span>              :   /// Default message of CircularWaiting and WaitingMessage.</span>
+<span id="L103"><span class="lineNum">     103</span>              :   final String waiting;</span>
+<span id="L104"><span class="lineNum">     104</span>              : </span>
+<span id="L105"><span class="lineNum">     105</span>              :   /// Default message of ErrorMessage and FollyDialogs.</span>
+<span id="L106"><span class="lineNum">     106</span>              :   final String errorDefault;</span>
+<span id="L107"><span class="lineNum">     107</span>              : </span>
+<span id="L108"><span class="lineNum">     108</span>              :   /// Default title of FollyDialogs.</span>
+<span id="L109"><span class="lineNum">     109</span>              :   final String dialogTitle;</span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span>              :   /// Affirmative button of FollyDialogs.yesNoDialog.</span>
+<span id="L112"><span class="lineNum">     112</span>              :   final String dialogYes;</span>
+<span id="L113"><span class="lineNum">     113</span>              : </span>
+<span id="L114"><span class="lineNum">     114</span>              :   /// Negative button of FollyDialogs.yesNoDialog.</span>
+<span id="L115"><span class="lineNum">     115</span>              :   final String dialogNo;</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span>              :   // FollyValidators</span>
+<span id="L118"><span class="lineNum">     118</span>              :   final String valueGteZero;</span>
+<span id="L119"><span class="lineNum">     119</span>              : </span>
+<span id="L120"><span class="lineNum">     120</span>              :   final String valueGtZero;</span>
+<span id="L121"><span class="lineNum">     121</span>              : </span>
+<span id="L122"><span class="lineNum">     122</span>              :   final String valueLtZero;</span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span>              :   final String valueLteZero;</span>
+<span id="L125"><span class="lineNum">     125</span>              : </span>
+<span id="L126"><span class="lineNum">     126</span>              :   final String valueNullOrGteZero;</span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span>              :   final String valueNullOrGtZero;</span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span>              :   final String valueNullOrLtZero;</span>
+<span id="L131"><span class="lineNum">     131</span>              : </span>
+<span id="L132"><span class="lineNum">     132</span>              :   final String valueNullOrLteZero;</span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span>              :   final String stringNotEmpty;</span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span>              :   final String stringNotBlank;</span>
+<span id="L137"><span class="lineNum">     137</span>              : </span>
+<span id="L138"><span class="lineNum">     138</span>              :   final String stringNullNotEmpty;</span>
+<span id="L139"><span class="lineNum">     139</span>              : </span>
+<span id="L140"><span class="lineNum">     140</span>              :   final String stringNullNotBlank;</span>
+<span id="L141"><span class="lineNum">     141</span>              : </span>
+<span id="L142"><span class="lineNum">     142</span>              :   final String notNull;</span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span>              :   // Dates and times</span>
+<span id="L145"><span class="lineNum">     145</span>              :   final String dateRequired;</span>
+<span id="L146"><span class="lineNum">     146</span>              : </span>
+<span id="L147"><span class="lineNum">     147</span>              :   final String dateInvalid;</span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span>              :   final String yearInvalid;</span>
+<span id="L150"><span class="lineNum">     150</span>              : </span>
+<span id="L151"><span class="lineNum">     151</span>              :   final String monthInvalid;</span>
+<span id="L152"><span class="lineNum">     152</span>              : </span>
+<span id="L153"><span class="lineNum">     153</span>              :   final String dayInvalid;</span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span>              :   final String timeRequired;</span>
+<span id="L156"><span class="lineNum">     156</span>              : </span>
+<span id="L157"><span class="lineNum">     157</span>              :   final String timeInvalid;</span>
+<span id="L158"><span class="lineNum">     158</span>              : </span>
+<span id="L159"><span class="lineNum">     159</span>              :   final String hourInvalid;</span>
+<span id="L160"><span class="lineNum">     160</span>              : </span>
+<span id="L161"><span class="lineNum">     161</span>              :   final String minuteInvalid;</span>
+<span id="L162"><span class="lineNum">     162</span>              : </span>
+<span id="L163"><span class="lineNum">     163</span>              :   final String dateTimeInvalid;</span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span>              :   final String dateTimePartsInvalid;</span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span>              :   // Validators</span>
+<span id="L168"><span class="lineNum">     168</span>              :   final String colorInvalid;</span>
+<span id="L169"><span class="lineNum">     169</span>              : </span>
+<span id="L170"><span class="lineNum">     170</span>              :   final String decimalInvalid;</span>
+<span id="L171"><span class="lineNum">     171</span>              : </span>
+<span id="L172"><span class="lineNum">     172</span>              :   final String integerInvalid;</span>
+<span id="L173"><span class="lineNum">     173</span>              : </span>
+<span id="L174"><span class="lineNum">     174</span>              :   final String durationInvalid;</span>
+<span id="L175"><span class="lineNum">     175</span>              : </span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           2 :   const FollyMessages({</span></span>
+<span id="L177"><span class="lineNum">     177</span>              :     required this.fieldRequired,</span>
+<span id="L178"><span class="lineNum">     178</span>              :     required this.cepRequired,</span>
+<span id="L179"><span class="lineNum">     179</span>              :     required this.cestRequired,</span>
+<span id="L180"><span class="lineNum">     180</span>              :     required this.cnaeRequired,</span>
+<span id="L181"><span class="lineNum">     181</span>              :     required this.cnpjRequired,</span>
+<span id="L182"><span class="lineNum">     182</span>              :     required this.cpfRequired,</span>
+<span id="L183"><span class="lineNum">     183</span>              :     required this.cpfCnpjRequired,</span>
+<span id="L184"><span class="lineNum">     184</span>              :     required this.creditCardCodeRequired,</span>
+<span id="L185"><span class="lineNum">     185</span>              :     required this.creditCardExpirationRequired,</span>
+<span id="L186"><span class="lineNum">     186</span>              :     required this.creditCardNumberRequired,</span>
+<span id="L187"><span class="lineNum">     187</span>              :     required this.emailRequired,</span>
+<span id="L188"><span class="lineNum">     188</span>              :     required this.ipv4Invalid,</span>
+<span id="L189"><span class="lineNum">     189</span>              :     required this.licencePlateRequired,</span>
+<span id="L190"><span class="lineNum">     190</span>              :     required this.macAddressRequired,</span>
+<span id="L191"><span class="lineNum">     191</span>              :     required this.mobilePhoneRequired,</span>
+<span id="L192"><span class="lineNum">     192</span>              :     required this.ncmRequired,</span>
+<span id="L193"><span class="lineNum">     193</span>              :     required this.phoneRequired,</span>
+<span id="L194"><span class="lineNum">     194</span>              :     required this.listAdd,</span>
+<span id="L195"><span class="lineNum">     195</span>              :     required this.listDeleteConfirm,</span>
+<span id="L196"><span class="lineNum">     196</span>              :     required this.colorPickerHeading,</span>
+<span id="L197"><span class="lineNum">     197</span>              :     required this.colorPickerPrimary,</span>
+<span id="L198"><span class="lineNum">     198</span>              :     required this.colorPickerAccent,</span>
+<span id="L199"><span class="lineNum">     199</span>              :     required this.colorPickerWheel,</span>
+<span id="L200"><span class="lineNum">     200</span>              :     required this.colorPickerShade,</span>
+<span id="L201"><span class="lineNum">     201</span>              :     required this.colorPickerOpacity,</span>
+<span id="L202"><span class="lineNum">     202</span>              :     required this.colorPickerClear,</span>
+<span id="L203"><span class="lineNum">     203</span>              :     required this.waiting,</span>
+<span id="L204"><span class="lineNum">     204</span>              :     required this.errorDefault,</span>
+<span id="L205"><span class="lineNum">     205</span>              :     required this.dialogTitle,</span>
+<span id="L206"><span class="lineNum">     206</span>              :     required this.dialogYes,</span>
+<span id="L207"><span class="lineNum">     207</span>              :     required this.dialogNo,</span>
+<span id="L208"><span class="lineNum">     208</span>              :     required this.valueGteZero,</span>
+<span id="L209"><span class="lineNum">     209</span>              :     required this.valueGtZero,</span>
+<span id="L210"><span class="lineNum">     210</span>              :     required this.valueLtZero,</span>
+<span id="L211"><span class="lineNum">     211</span>              :     required this.valueLteZero,</span>
+<span id="L212"><span class="lineNum">     212</span>              :     required this.valueNullOrGteZero,</span>
+<span id="L213"><span class="lineNum">     213</span>              :     required this.valueNullOrGtZero,</span>
+<span id="L214"><span class="lineNum">     214</span>              :     required this.valueNullOrLtZero,</span>
+<span id="L215"><span class="lineNum">     215</span>              :     required this.valueNullOrLteZero,</span>
+<span id="L216"><span class="lineNum">     216</span>              :     required this.stringNotEmpty,</span>
+<span id="L217"><span class="lineNum">     217</span>              :     required this.stringNotBlank,</span>
+<span id="L218"><span class="lineNum">     218</span>              :     required this.stringNullNotEmpty,</span>
+<span id="L219"><span class="lineNum">     219</span>              :     required this.stringNullNotBlank,</span>
+<span id="L220"><span class="lineNum">     220</span>              :     required this.notNull,</span>
+<span id="L221"><span class="lineNum">     221</span>              :     required this.dateRequired,</span>
+<span id="L222"><span class="lineNum">     222</span>              :     required this.dateInvalid,</span>
+<span id="L223"><span class="lineNum">     223</span>              :     required this.yearInvalid,</span>
+<span id="L224"><span class="lineNum">     224</span>              :     required this.monthInvalid,</span>
+<span id="L225"><span class="lineNum">     225</span>              :     required this.dayInvalid,</span>
+<span id="L226"><span class="lineNum">     226</span>              :     required this.timeRequired,</span>
+<span id="L227"><span class="lineNum">     227</span>              :     required this.timeInvalid,</span>
+<span id="L228"><span class="lineNum">     228</span>              :     required this.hourInvalid,</span>
+<span id="L229"><span class="lineNum">     229</span>              :     required this.minuteInvalid,</span>
+<span id="L230"><span class="lineNum">     230</span>              :     required this.dateTimeInvalid,</span>
+<span id="L231"><span class="lineNum">     231</span>              :     required this.dateTimePartsInvalid,</span>
+<span id="L232"><span class="lineNum">     232</span>              :     required this.colorInvalid,</span>
+<span id="L233"><span class="lineNum">     233</span>              :     required this.decimalInvalid,</span>
+<span id="L234"><span class="lineNum">     234</span>              :     required this.integerInvalid,</span>
+<span id="L235"><span class="lineNum">     235</span>              :     required this.durationInvalid,</span>
+<span id="L236"><span class="lineNum">     236</span>              :   });</span>
+<span id="L237"><span class="lineNum">     237</span>              : </span>
+<span id="L238"><span class="lineNum">     238</span>              :   /// Brazilian Portuguese messages, the default.</span>
+<span id="L239"><span class="lineNum">     239</span>              :   static const FollyMessages ptBR = FollyMessages(</span>
+<span id="L240"><span class="lineNum">     240</span>              :     fieldRequired: 'Campo obrigatório.',</span>
+<span id="L241"><span class="lineNum">     241</span>              :     cepRequired: 'Informe o CEP.',</span>
+<span id="L242"><span class="lineNum">     242</span>              :     cestRequired: 'Informe o CEST.',</span>
+<span id="L243"><span class="lineNum">     243</span>              :     cnaeRequired: 'Informe o CNAE.',</span>
+<span id="L244"><span class="lineNum">     244</span>              :     cnpjRequired: 'Informe o CNPJ.',</span>
+<span id="L245"><span class="lineNum">     245</span>              :     cpfRequired: 'Informe o CPF.',</span>
+<span id="L246"><span class="lineNum">     246</span>              :     cpfCnpjRequired: 'Informe o CPF ou CNPJ.',</span>
+<span id="L247"><span class="lineNum">     247</span>              :     creditCardCodeRequired: r'Informe o %1$s.',</span>
+<span id="L248"><span class="lineNum">     248</span>              :     creditCardExpirationRequired: 'Informe a validade.',</span>
+<span id="L249"><span class="lineNum">     249</span>              :     creditCardNumberRequired: 'Informe o número do cartão de crédito.',</span>
+<span id="L250"><span class="lineNum">     250</span>              :     emailRequired: 'Informe o e-mail.',</span>
+<span id="L251"><span class="lineNum">     251</span>              :     ipv4Invalid: 'IPv4 inválido.',</span>
+<span id="L252"><span class="lineNum">     252</span>              :     licencePlateRequired: 'Informe a placa do veículo.',</span>
+<span id="L253"><span class="lineNum">     253</span>              :     macAddressRequired: 'Informe o MAC Address.',</span>
+<span id="L254"><span class="lineNum">     254</span>              :     mobilePhoneRequired: 'Informe o celular.',</span>
+<span id="L255"><span class="lineNum">     255</span>              :     ncmRequired: 'Informe o NCM.',</span>
+<span id="L256"><span class="lineNum">     256</span>              :     phoneRequired: 'Informe o telefone.',</span>
+<span id="L257"><span class="lineNum">     257</span>              :     listAdd: 'Adicionar',</span>
+<span id="L258"><span class="lineNum">     258</span>              :     listDeleteConfirm: 'Deseja excluir o item?',</span>
+<span id="L259"><span class="lineNum">     259</span>              :     colorPickerHeading: 'Cor',</span>
+<span id="L260"><span class="lineNum">     260</span>              :     colorPickerPrimary: 'Primárias',</span>
+<span id="L261"><span class="lineNum">     261</span>              :     colorPickerAccent: 'Destaque',</span>
+<span id="L262"><span class="lineNum">     262</span>              :     colorPickerWheel: 'Livre',</span>
+<span id="L263"><span class="lineNum">     263</span>              :     colorPickerShade: 'Tonalidade',</span>
+<span id="L264"><span class="lineNum">     264</span>              :     colorPickerOpacity: 'Opacidade',</span>
+<span id="L265"><span class="lineNum">     265</span>              :     colorPickerClear: 'Limpar',</span>
+<span id="L266"><span class="lineNum">     266</span>              :     waiting: 'Aguarde...',</span>
+<span id="L267"><span class="lineNum">     267</span>              :     errorDefault: 'Ocorreu um erro.',</span>
+<span id="L268"><span class="lineNum">     268</span>              :     dialogTitle: 'Atenção',</span>
+<span id="L269"><span class="lineNum">     269</span>              :     dialogYes: 'Sim',</span>
+<span id="L270"><span class="lineNum">     270</span>              :     dialogNo: 'Não',</span>
+<span id="L271"><span class="lineNum">     271</span>              :     valueGteZero: 'O valor deve ser igual ou maior que zero.',</span>
+<span id="L272"><span class="lineNum">     272</span>              :     valueGtZero: 'O valor deve ser maior que zero.',</span>
+<span id="L273"><span class="lineNum">     273</span>              :     valueLtZero: 'O valor deve ser menor que zero.',</span>
+<span id="L274"><span class="lineNum">     274</span>              :     valueLteZero: 'O valor deve ser igual ou menor que zero.',</span>
+<span id="L275"><span class="lineNum">     275</span>              :     valueNullOrGteZero: 'O valor deve ser nulo, igual ou maior que zero.',</span>
+<span id="L276"><span class="lineNum">     276</span>              :     valueNullOrGtZero: 'O valor deve ser nulo ou maior que zero.',</span>
+<span id="L277"><span class="lineNum">     277</span>              :     valueNullOrLtZero: 'O valor deve ser nulo ou menor que zero.',</span>
+<span id="L278"><span class="lineNum">     278</span>              :     valueNullOrLteZero: 'O valor deve ser nulo, igual ou menor que zero.',</span>
+<span id="L279"><span class="lineNum">     279</span>              :     stringNotEmpty: 'O campo não pode ser vazio.',</span>
+<span id="L280"><span class="lineNum">     280</span>              :     stringNotBlank: 'O campo deve ser preenchido.',</span>
+<span id="L281"><span class="lineNum">     281</span>              :     stringNullNotEmpty: 'Informe um valor ou deixe vazio.',</span>
+<span id="L282"><span class="lineNum">     282</span>              :     stringNullNotBlank: 'Informe um valor ou deixe em branco.',</span>
+<span id="L283"><span class="lineNum">     283</span>              :     notNull: 'O campo não pode ser nulo.',</span>
+<span id="L284"><span class="lineNum">     284</span>              :     dateRequired: 'Informe uma data.',</span>
+<span id="L285"><span class="lineNum">     285</span>              :     dateInvalid: 'Data inválida.',</span>
+<span id="L286"><span class="lineNum">     286</span>              :     yearInvalid: 'Ano inválido.',</span>
+<span id="L287"><span class="lineNum">     287</span>              :     monthInvalid: 'Mês inválido.',</span>
+<span id="L288"><span class="lineNum">     288</span>              :     dayInvalid: 'Dia inválido.',</span>
+<span id="L289"><span class="lineNum">     289</span>              :     timeRequired: 'Informe uma hora.',</span>
+<span id="L290"><span class="lineNum">     290</span>              :     timeInvalid: 'Hora inválida.',</span>
+<span id="L291"><span class="lineNum">     291</span>              :     hourInvalid: 'Horas inválidas.',</span>
+<span id="L292"><span class="lineNum">     292</span>              :     minuteInvalid: 'Minutos inválidos.',</span>
+<span id="L293"><span class="lineNum">     293</span>              :     dateTimeInvalid: 'Data e hora inválidas.',</span>
+<span id="L294"><span class="lineNum">     294</span>              :     dateTimePartsInvalid: 'Informe a data e a hora.',</span>
+<span id="L295"><span class="lineNum">     295</span>              :     colorInvalid: 'Cor inválida.',</span>
+<span id="L296"><span class="lineNum">     296</span>              :     decimalInvalid: 'Valor decimal inválido.',</span>
+<span id="L297"><span class="lineNum">     297</span>              :     integerInvalid: 'Número inteiro inválido.',</span>
+<span id="L298"><span class="lineNum">     298</span>              :     durationInvalid: 'Duração inválida.',</span>
+<span id="L299"><span class="lineNum">     299</span>              :   );</span>
+<span id="L300"><span class="lineNum">     300</span>              : </span>
+<span id="L301"><span class="lineNum">     301</span>              :   /// English messages.</span>
+<span id="L302"><span class="lineNum">     302</span>              :   static const FollyMessages en = FollyMessages(</span>
+<span id="L303"><span class="lineNum">     303</span>              :     fieldRequired: 'This field is required.',</span>
+<span id="L304"><span class="lineNum">     304</span>              :     cepRequired: 'Enter the ZIP code.',</span>
+<span id="L305"><span class="lineNum">     305</span>              :     cestRequired: 'Enter the CEST.',</span>
+<span id="L306"><span class="lineNum">     306</span>              :     cnaeRequired: 'Enter the CNAE.',</span>
+<span id="L307"><span class="lineNum">     307</span>              :     cnpjRequired: 'Enter the CNPJ.',</span>
+<span id="L308"><span class="lineNum">     308</span>              :     cpfRequired: 'Enter the CPF.',</span>
+<span id="L309"><span class="lineNum">     309</span>              :     cpfCnpjRequired: 'Enter the CPF or CNPJ.',</span>
+<span id="L310"><span class="lineNum">     310</span>              :     creditCardCodeRequired: r'Enter the %1$s.',</span>
+<span id="L311"><span class="lineNum">     311</span>              :     creditCardExpirationRequired: 'Enter the expiration date.',</span>
+<span id="L312"><span class="lineNum">     312</span>              :     creditCardNumberRequired: 'Enter the credit card number.',</span>
+<span id="L313"><span class="lineNum">     313</span>              :     emailRequired: 'Enter the email.',</span>
+<span id="L314"><span class="lineNum">     314</span>              :     ipv4Invalid: 'Invalid IPv4.',</span>
+<span id="L315"><span class="lineNum">     315</span>              :     licencePlateRequired: 'Enter the license plate.',</span>
+<span id="L316"><span class="lineNum">     316</span>              :     macAddressRequired: 'Enter the MAC address.',</span>
+<span id="L317"><span class="lineNum">     317</span>              :     mobilePhoneRequired: 'Enter the mobile phone.',</span>
+<span id="L318"><span class="lineNum">     318</span>              :     ncmRequired: 'Enter the NCM.',</span>
+<span id="L319"><span class="lineNum">     319</span>              :     phoneRequired: 'Enter the phone number.',</span>
+<span id="L320"><span class="lineNum">     320</span>              :     listAdd: 'Add',</span>
+<span id="L321"><span class="lineNum">     321</span>              :     listDeleteConfirm: 'Delete this item?',</span>
+<span id="L322"><span class="lineNum">     322</span>              :     colorPickerHeading: 'Color',</span>
+<span id="L323"><span class="lineNum">     323</span>              :     colorPickerPrimary: 'Primary',</span>
+<span id="L324"><span class="lineNum">     324</span>              :     colorPickerAccent: 'Accent',</span>
+<span id="L325"><span class="lineNum">     325</span>              :     colorPickerWheel: 'Wheel',</span>
+<span id="L326"><span class="lineNum">     326</span>              :     colorPickerShade: 'Shade',</span>
+<span id="L327"><span class="lineNum">     327</span>              :     colorPickerOpacity: 'Opacity',</span>
+<span id="L328"><span class="lineNum">     328</span>              :     colorPickerClear: 'Clear',</span>
+<span id="L329"><span class="lineNum">     329</span>              :     waiting: 'Please wait...',</span>
+<span id="L330"><span class="lineNum">     330</span>              :     errorDefault: 'An error occurred.',</span>
+<span id="L331"><span class="lineNum">     331</span>              :     dialogTitle: 'Attention',</span>
+<span id="L332"><span class="lineNum">     332</span>              :     dialogYes: 'Yes',</span>
+<span id="L333"><span class="lineNum">     333</span>              :     dialogNo: 'No',</span>
+<span id="L334"><span class="lineNum">     334</span>              :     valueGteZero: 'The value must be zero or greater.',</span>
+<span id="L335"><span class="lineNum">     335</span>              :     valueGtZero: 'The value must be greater than zero.',</span>
+<span id="L336"><span class="lineNum">     336</span>              :     valueLtZero: 'The value must be less than zero.',</span>
+<span id="L337"><span class="lineNum">     337</span>              :     valueLteZero: 'The value must be zero or less.',</span>
+<span id="L338"><span class="lineNum">     338</span>              :     valueNullOrGteZero: 'The value must be empty, zero or greater.',</span>
+<span id="L339"><span class="lineNum">     339</span>              :     valueNullOrGtZero: 'The value must be empty or greater than zero.',</span>
+<span id="L340"><span class="lineNum">     340</span>              :     valueNullOrLtZero: 'The value must be empty or less than zero.',</span>
+<span id="L341"><span class="lineNum">     341</span>              :     valueNullOrLteZero: 'The value must be empty, zero or less.',</span>
+<span id="L342"><span class="lineNum">     342</span>              :     stringNotEmpty: 'This field cannot be empty.',</span>
+<span id="L343"><span class="lineNum">     343</span>              :     stringNotBlank: 'This field is required.',</span>
+<span id="L344"><span class="lineNum">     344</span>              :     stringNullNotEmpty: 'Enter a value or leave it empty.',</span>
+<span id="L345"><span class="lineNum">     345</span>              :     stringNullNotBlank: 'Enter a value or leave it blank.',</span>
+<span id="L346"><span class="lineNum">     346</span>              :     notNull: 'This field cannot be empty.',</span>
+<span id="L347"><span class="lineNum">     347</span>              :     dateRequired: 'Enter a date.',</span>
+<span id="L348"><span class="lineNum">     348</span>              :     dateInvalid: 'Invalid date.',</span>
+<span id="L349"><span class="lineNum">     349</span>              :     yearInvalid: 'Invalid year.',</span>
+<span id="L350"><span class="lineNum">     350</span>              :     monthInvalid: 'Invalid month.',</span>
+<span id="L351"><span class="lineNum">     351</span>              :     dayInvalid: 'Invalid day.',</span>
+<span id="L352"><span class="lineNum">     352</span>              :     timeRequired: 'Enter a time.',</span>
+<span id="L353"><span class="lineNum">     353</span>              :     timeInvalid: 'Invalid time.',</span>
+<span id="L354"><span class="lineNum">     354</span>              :     hourInvalid: 'Invalid hours.',</span>
+<span id="L355"><span class="lineNum">     355</span>              :     minuteInvalid: 'Invalid minutes.',</span>
+<span id="L356"><span class="lineNum">     356</span>              :     dateTimeInvalid: 'Invalid date and time.',</span>
+<span id="L357"><span class="lineNum">     357</span>              :     dateTimePartsInvalid: 'Enter the date and the time.',</span>
+<span id="L358"><span class="lineNum">     358</span>              :     colorInvalid: 'Invalid color.',</span>
+<span id="L359"><span class="lineNum">     359</span>              :     decimalInvalid: 'Invalid decimal value.',</span>
+<span id="L360"><span class="lineNum">     360</span>              :     integerInvalid: 'Invalid integer.',</span>
+<span id="L361"><span class="lineNum">     361</span>              :     durationInvalid: 'Invalid duration.',</span>
+<span id="L362"><span class="lineNum">     362</span>              :   );</span>
+<span id="L363"><span class="lineNum">     363</span>              : </span>
+<span id="L364"><span class="lineNum">     364</span>              :   /// Messages used where there is no [BuildContext].</span>
+<span id="L365"><span class="lineNum">     365</span>              :   ///</span>
+<span id="L366"><span class="lineNum">     366</span>              :   /// [FollyMessages.delegate] sets it to the messages of the locale it loads.</span>
+<span id="L367"><span class="lineNum">     367</span>              :   /// Apps that do not use the delegate can set it directly.</span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">          35 :   static FollyMessages current = ptBR;</span></span>
+<span id="L369"><span class="lineNum">     369</span>              : </span>
+<span id="L370"><span class="lineNum">     370</span>              :   /// Picks [ptBR] or [en] by the language of the locale.</span>
+<span id="L371"><span class="lineNum">     371</span>              :   static const LocalizationsDelegate&lt;FollyMessages&gt; delegate =</span>
+<span id="L372"><span class="lineNum">     372</span>              :       FollyMessagesDelegate();</span>
+<span id="L373"><span class="lineNum">     373</span>              : </span>
+<span id="L374"><span class="lineNum">     374</span>              :   /// The messages of the nearest [Localizations], or [current].</span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           9 :   static FollyMessages of(BuildContext context) =&gt;</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">          10 :       Localizations.of&lt;FollyMessages&gt;(context, FollyMessages) ?? current;</span></span>
+<span id="L377"><span class="lineNum">     377</span>              : </span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :   FollyMessages copyWith({</span></span>
+<span id="L379"><span class="lineNum">     379</span>              :     String? fieldRequired,</span>
+<span id="L380"><span class="lineNum">     380</span>              :     String? cepRequired,</span>
+<span id="L381"><span class="lineNum">     381</span>              :     String? cestRequired,</span>
+<span id="L382"><span class="lineNum">     382</span>              :     String? cnaeRequired,</span>
+<span id="L383"><span class="lineNum">     383</span>              :     String? cnpjRequired,</span>
+<span id="L384"><span class="lineNum">     384</span>              :     String? cpfRequired,</span>
+<span id="L385"><span class="lineNum">     385</span>              :     String? cpfCnpjRequired,</span>
+<span id="L386"><span class="lineNum">     386</span>              :     String? creditCardCodeRequired,</span>
+<span id="L387"><span class="lineNum">     387</span>              :     String? creditCardExpirationRequired,</span>
+<span id="L388"><span class="lineNum">     388</span>              :     String? creditCardNumberRequired,</span>
+<span id="L389"><span class="lineNum">     389</span>              :     String? emailRequired,</span>
+<span id="L390"><span class="lineNum">     390</span>              :     String? ipv4Invalid,</span>
+<span id="L391"><span class="lineNum">     391</span>              :     String? licencePlateRequired,</span>
+<span id="L392"><span class="lineNum">     392</span>              :     String? macAddressRequired,</span>
+<span id="L393"><span class="lineNum">     393</span>              :     String? mobilePhoneRequired,</span>
+<span id="L394"><span class="lineNum">     394</span>              :     String? ncmRequired,</span>
+<span id="L395"><span class="lineNum">     395</span>              :     String? phoneRequired,</span>
+<span id="L396"><span class="lineNum">     396</span>              :     String? listAdd,</span>
+<span id="L397"><span class="lineNum">     397</span>              :     String? listDeleteConfirm,</span>
+<span id="L398"><span class="lineNum">     398</span>              :     String? colorPickerHeading,</span>
+<span id="L399"><span class="lineNum">     399</span>              :     String? colorPickerPrimary,</span>
+<span id="L400"><span class="lineNum">     400</span>              :     String? colorPickerAccent,</span>
+<span id="L401"><span class="lineNum">     401</span>              :     String? colorPickerWheel,</span>
+<span id="L402"><span class="lineNum">     402</span>              :     String? colorPickerShade,</span>
+<span id="L403"><span class="lineNum">     403</span>              :     String? colorPickerOpacity,</span>
+<span id="L404"><span class="lineNum">     404</span>              :     String? colorPickerClear,</span>
+<span id="L405"><span class="lineNum">     405</span>              :     String? waiting,</span>
+<span id="L406"><span class="lineNum">     406</span>              :     String? errorDefault,</span>
+<span id="L407"><span class="lineNum">     407</span>              :     String? dialogTitle,</span>
+<span id="L408"><span class="lineNum">     408</span>              :     String? dialogYes,</span>
+<span id="L409"><span class="lineNum">     409</span>              :     String? dialogNo,</span>
+<span id="L410"><span class="lineNum">     410</span>              :     String? valueGteZero,</span>
+<span id="L411"><span class="lineNum">     411</span>              :     String? valueGtZero,</span>
+<span id="L412"><span class="lineNum">     412</span>              :     String? valueLtZero,</span>
+<span id="L413"><span class="lineNum">     413</span>              :     String? valueLteZero,</span>
+<span id="L414"><span class="lineNum">     414</span>              :     String? valueNullOrGteZero,</span>
+<span id="L415"><span class="lineNum">     415</span>              :     String? valueNullOrGtZero,</span>
+<span id="L416"><span class="lineNum">     416</span>              :     String? valueNullOrLtZero,</span>
+<span id="L417"><span class="lineNum">     417</span>              :     String? valueNullOrLteZero,</span>
+<span id="L418"><span class="lineNum">     418</span>              :     String? stringNotEmpty,</span>
+<span id="L419"><span class="lineNum">     419</span>              :     String? stringNotBlank,</span>
+<span id="L420"><span class="lineNum">     420</span>              :     String? stringNullNotEmpty,</span>
+<span id="L421"><span class="lineNum">     421</span>              :     String? stringNullNotBlank,</span>
+<span id="L422"><span class="lineNum">     422</span>              :     String? notNull,</span>
+<span id="L423"><span class="lineNum">     423</span>              :     String? dateRequired,</span>
+<span id="L424"><span class="lineNum">     424</span>              :     String? dateInvalid,</span>
+<span id="L425"><span class="lineNum">     425</span>              :     String? yearInvalid,</span>
+<span id="L426"><span class="lineNum">     426</span>              :     String? monthInvalid,</span>
+<span id="L427"><span class="lineNum">     427</span>              :     String? dayInvalid,</span>
+<span id="L428"><span class="lineNum">     428</span>              :     String? timeRequired,</span>
+<span id="L429"><span class="lineNum">     429</span>              :     String? timeInvalid,</span>
+<span id="L430"><span class="lineNum">     430</span>              :     String? hourInvalid,</span>
+<span id="L431"><span class="lineNum">     431</span>              :     String? minuteInvalid,</span>
+<span id="L432"><span class="lineNum">     432</span>              :     String? dateTimeInvalid,</span>
+<span id="L433"><span class="lineNum">     433</span>              :     String? dateTimePartsInvalid,</span>
+<span id="L434"><span class="lineNum">     434</span>              :     String? colorInvalid,</span>
+<span id="L435"><span class="lineNum">     435</span>              :     String? decimalInvalid,</span>
+<span id="L436"><span class="lineNum">     436</span>              :     String? integerInvalid,</span>
+<span id="L437"><span class="lineNum">     437</span>              :     String? durationInvalid,</span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :   }) =&gt; FollyMessages(</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :     fieldRequired: fieldRequired ?? this.fieldRequired,</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :     cepRequired: cepRequired ?? this.cepRequired,</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :     cestRequired: cestRequired ?? this.cestRequired,</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :     cnaeRequired: cnaeRequired ?? this.cnaeRequired,</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">           1 :     cnpjRequired: cnpjRequired ?? this.cnpjRequired,</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           1 :     cpfRequired: cpfRequired ?? this.cpfRequired,</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           1 :     cpfCnpjRequired: cpfCnpjRequired ?? this.cpfCnpjRequired,</span></span>
+<span id="L446"><span class="lineNum">     446</span>              :     creditCardCodeRequired:</span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 :         creditCardCodeRequired ?? this.creditCardCodeRequired,</span></span>
+<span id="L448"><span class="lineNum">     448</span>              :     creditCardExpirationRequired:</span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :         creditCardExpirationRequired ?? this.creditCardExpirationRequired,</span></span>
+<span id="L450"><span class="lineNum">     450</span>              :     creditCardNumberRequired:</span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         creditCardNumberRequired ?? this.creditCardNumberRequired,</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :     emailRequired: emailRequired ?? this.emailRequired,</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :     ipv4Invalid: ipv4Invalid ?? this.ipv4Invalid,</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :     licencePlateRequired: licencePlateRequired ?? this.licencePlateRequired,</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :     macAddressRequired: macAddressRequired ?? this.macAddressRequired,</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :     mobilePhoneRequired: mobilePhoneRequired ?? this.mobilePhoneRequired,</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :     ncmRequired: ncmRequired ?? this.ncmRequired,</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :     phoneRequired: phoneRequired ?? this.phoneRequired,</span></span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :     listAdd: listAdd ?? this.listAdd,</span></span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :     listDeleteConfirm: listDeleteConfirm ?? this.listDeleteConfirm,</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :     colorPickerHeading: colorPickerHeading ?? this.colorPickerHeading,</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :     colorPickerPrimary: colorPickerPrimary ?? this.colorPickerPrimary,</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :     colorPickerAccent: colorPickerAccent ?? this.colorPickerAccent,</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :     colorPickerWheel: colorPickerWheel ?? this.colorPickerWheel,</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :     colorPickerShade: colorPickerShade ?? this.colorPickerShade,</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :     colorPickerOpacity: colorPickerOpacity ?? this.colorPickerOpacity,</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :     colorPickerClear: colorPickerClear ?? this.colorPickerClear,</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :     waiting: waiting ?? this.waiting,</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :     errorDefault: errorDefault ?? this.errorDefault,</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :     dialogTitle: dialogTitle ?? this.dialogTitle,</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :     dialogYes: dialogYes ?? this.dialogYes,</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :     dialogNo: dialogNo ?? this.dialogNo,</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :     valueGteZero: valueGteZero ?? this.valueGteZero,</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 :     valueGtZero: valueGtZero ?? this.valueGtZero,</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">           1 :     valueLtZero: valueLtZero ?? this.valueLtZero,</span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :     valueLteZero: valueLteZero ?? this.valueLteZero,</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           1 :     valueNullOrGteZero: valueNullOrGteZero ?? this.valueNullOrGteZero,</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :     valueNullOrGtZero: valueNullOrGtZero ?? this.valueNullOrGtZero,</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :     valueNullOrLtZero: valueNullOrLtZero ?? this.valueNullOrLtZero,</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :     valueNullOrLteZero: valueNullOrLteZero ?? this.valueNullOrLteZero,</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :     stringNotEmpty: stringNotEmpty ?? this.stringNotEmpty,</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaGNC">           1 :     stringNotBlank: stringNotBlank ?? this.stringNotBlank,</span></span>
+<span id="L483"><span class="lineNum">     483</span> <span class="tlaGNC">           1 :     stringNullNotEmpty: stringNullNotEmpty ?? this.stringNullNotEmpty,</span></span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaGNC">           1 :     stringNullNotBlank: stringNullNotBlank ?? this.stringNullNotBlank,</span></span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaGNC">           1 :     notNull: notNull ?? this.notNull,</span></span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaGNC">           1 :     dateRequired: dateRequired ?? this.dateRequired,</span></span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaGNC">           1 :     dateInvalid: dateInvalid ?? this.dateInvalid,</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">           1 :     yearInvalid: yearInvalid ?? this.yearInvalid,</span></span>
+<span id="L489"><span class="lineNum">     489</span> <span class="tlaGNC">           1 :     monthInvalid: monthInvalid ?? this.monthInvalid,</span></span>
+<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">           1 :     dayInvalid: dayInvalid ?? this.dayInvalid,</span></span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">           1 :     timeRequired: timeRequired ?? this.timeRequired,</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaGNC">           1 :     timeInvalid: timeInvalid ?? this.timeInvalid,</span></span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaGNC">           1 :     hourInvalid: hourInvalid ?? this.hourInvalid,</span></span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaGNC">           1 :     minuteInvalid: minuteInvalid ?? this.minuteInvalid,</span></span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">           1 :     dateTimeInvalid: dateTimeInvalid ?? this.dateTimeInvalid,</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">           1 :     dateTimePartsInvalid: dateTimePartsInvalid ?? this.dateTimePartsInvalid,</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">           1 :     colorInvalid: colorInvalid ?? this.colorInvalid,</span></span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :     decimalInvalid: decimalInvalid ?? this.decimalInvalid,</span></span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           1 :     integerInvalid: integerInvalid ?? this.integerInvalid,</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaGNC">           1 :     durationInvalid: durationInvalid ?? this.durationInvalid,</span></span>
+<span id="L501"><span class="lineNum">     501</span>              :   );</span>
+<span id="L502"><span class="lineNum">     502</span>              : </span>
+<span id="L503"><span class="lineNum">     503</span>              :   /// Every message by its name.</span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           2 :   Map&lt;String, String&gt; toMap() =&gt; &lt;String, String&gt;{</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">           1 :     'fieldRequired': fieldRequired,</span></span>
+<span id="L506"><span class="lineNum">     506</span> <span class="tlaGNC">           1 :     'cepRequired': cepRequired,</span></span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">           1 :     'cestRequired': cestRequired,</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">           1 :     'cnaeRequired': cnaeRequired,</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaGNC">           1 :     'cnpjRequired': cnpjRequired,</span></span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">           1 :     'cpfRequired': cpfRequired,</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">           1 :     'cpfCnpjRequired': cpfCnpjRequired,</span></span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaGNC">           1 :     'creditCardCodeRequired': creditCardCodeRequired,</span></span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">           1 :     'creditCardExpirationRequired': creditCardExpirationRequired,</span></span>
+<span id="L514"><span class="lineNum">     514</span> <span class="tlaGNC">           1 :     'creditCardNumberRequired': creditCardNumberRequired,</span></span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaGNC">           1 :     'emailRequired': emailRequired,</span></span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaGNC">           1 :     'ipv4Invalid': ipv4Invalid,</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">           1 :     'licencePlateRequired': licencePlateRequired,</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaGNC">           1 :     'macAddressRequired': macAddressRequired,</span></span>
+<span id="L519"><span class="lineNum">     519</span> <span class="tlaGNC">           1 :     'mobilePhoneRequired': mobilePhoneRequired,</span></span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">           1 :     'ncmRequired': ncmRequired,</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :     'phoneRequired': phoneRequired,</span></span>
+<span id="L522"><span class="lineNum">     522</span> <span class="tlaGNC">           1 :     'listAdd': listAdd,</span></span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">           1 :     'listDeleteConfirm': listDeleteConfirm,</span></span>
+<span id="L524"><span class="lineNum">     524</span> <span class="tlaGNC">           1 :     'colorPickerHeading': colorPickerHeading,</span></span>
+<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">           1 :     'colorPickerPrimary': colorPickerPrimary,</span></span>
+<span id="L526"><span class="lineNum">     526</span> <span class="tlaGNC">           1 :     'colorPickerAccent': colorPickerAccent,</span></span>
+<span id="L527"><span class="lineNum">     527</span> <span class="tlaGNC">           1 :     'colorPickerWheel': colorPickerWheel,</span></span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">           1 :     'colorPickerShade': colorPickerShade,</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">           1 :     'colorPickerOpacity': colorPickerOpacity,</span></span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">           1 :     'colorPickerClear': colorPickerClear,</span></span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">           1 :     'waiting': waiting,</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">           1 :     'errorDefault': errorDefault,</span></span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">           1 :     'dialogTitle': dialogTitle,</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">           1 :     'dialogYes': dialogYes,</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">           1 :     'dialogNo': dialogNo,</span></span>
+<span id="L536"><span class="lineNum">     536</span> <span class="tlaGNC">           1 :     'valueGteZero': valueGteZero,</span></span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">           1 :     'valueGtZero': valueGtZero,</span></span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">           1 :     'valueLtZero': valueLtZero,</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">           1 :     'valueLteZero': valueLteZero,</span></span>
+<span id="L540"><span class="lineNum">     540</span> <span class="tlaGNC">           1 :     'valueNullOrGteZero': valueNullOrGteZero,</span></span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">           1 :     'valueNullOrGtZero': valueNullOrGtZero,</span></span>
+<span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">           1 :     'valueNullOrLtZero': valueNullOrLtZero,</span></span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           1 :     'valueNullOrLteZero': valueNullOrLteZero,</span></span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">           1 :     'stringNotEmpty': stringNotEmpty,</span></span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">           1 :     'stringNotBlank': stringNotBlank,</span></span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">           1 :     'stringNullNotEmpty': stringNullNotEmpty,</span></span>
+<span id="L547"><span class="lineNum">     547</span> <span class="tlaGNC">           1 :     'stringNullNotBlank': stringNullNotBlank,</span></span>
+<span id="L548"><span class="lineNum">     548</span> <span class="tlaGNC">           1 :     'notNull': notNull,</span></span>
+<span id="L549"><span class="lineNum">     549</span> <span class="tlaGNC">           1 :     'dateRequired': dateRequired,</span></span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">           1 :     'dateInvalid': dateInvalid,</span></span>
+<span id="L551"><span class="lineNum">     551</span> <span class="tlaGNC">           1 :     'yearInvalid': yearInvalid,</span></span>
+<span id="L552"><span class="lineNum">     552</span> <span class="tlaGNC">           1 :     'monthInvalid': monthInvalid,</span></span>
+<span id="L553"><span class="lineNum">     553</span> <span class="tlaGNC">           1 :     'dayInvalid': dayInvalid,</span></span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">           1 :     'timeRequired': timeRequired,</span></span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">           1 :     'timeInvalid': timeInvalid,</span></span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">           1 :     'hourInvalid': hourInvalid,</span></span>
+<span id="L557"><span class="lineNum">     557</span> <span class="tlaGNC">           1 :     'minuteInvalid': minuteInvalid,</span></span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">           1 :     'dateTimeInvalid': dateTimeInvalid,</span></span>
+<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">           1 :     'dateTimePartsInvalid': dateTimePartsInvalid,</span></span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">           1 :     'colorInvalid': colorInvalid,</span></span>
+<span id="L561"><span class="lineNum">     561</span> <span class="tlaGNC">           1 :     'decimalInvalid': decimalInvalid,</span></span>
+<span id="L562"><span class="lineNum">     562</span> <span class="tlaGNC">           1 :     'integerInvalid': integerInvalid,</span></span>
+<span id="L563"><span class="lineNum">     563</span> <span class="tlaGNC">           1 :     'durationInvalid': durationInvalid,</span></span>
+<span id="L564"><span class="lineNum">     564</span>              :   };</span>
+<span id="L565"><span class="lineNum">     565</span>              : </span>
+<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">           1 :   @override</span></span>
+<span id="L567"><span class="lineNum">     567</span>              :   bool operator ==(Object other) =&gt;</span>
+<span id="L568"><span class="lineNum">     568</span>              :       identical(this, other) ||</span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           4 :       other is FollyMessages &amp;&amp; mapEquals(toMap(), other.toMap());</span></span>
+<span id="L570"><span class="lineNum">     570</span>              : </span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaUNC">           0 :   @override</span></span>
+<span id="L572"><span class="lineNum">     572</span> <span class="tlaUNC">           0 :   int get hashCode =&gt; Object.hashAll(toMap().values);</span></span>
+<span id="L573"><span class="lineNum">     573</span>              : }</span>
+<span id="L574"><span class="lineNum">     574</span>              : </span>
+<span id="L575"><span class="lineNum">     575</span>              : /// Loads [FollyMessages] by the language code of the locale.</span>
+<span id="L576"><span class="lineNum">     576</span>              : ///</span>
+<span id="L577"><span class="lineNum">     577</span>              : /// A language without messages keeps [FollyMessages.current]. Every load</span>
+<span id="L578"><span class="lineNum">     578</span>              : /// also sets [FollyMessages.current], so code without a [BuildContext] shows</span>
+<span id="L579"><span class="lineNum">     579</span>              : /// the same language as the widgets, and [Intl.defaultLocale], so dates are</span>
+<span id="L580"><span class="lineNum">     580</span>              : /// parsed and formatted in the language of the app.</span>
+<span id="L581"><span class="lineNum">     581</span>              : class FollyMessagesDelegate extends LocalizationsDelegate&lt;FollyMessages&gt; {</span>
+<span id="L582"><span class="lineNum">     582</span>              :   final Map&lt;String, FollyMessages&gt; messages;</span>
+<span id="L583"><span class="lineNum">     583</span>              : </span>
+<span id="L584"><span class="lineNum">     584</span> <span class="tlaGNC">           1 :   const FollyMessagesDelegate({</span></span>
+<span id="L585"><span class="lineNum">     585</span>              :     this.messages = const &lt;String, FollyMessages&gt;{</span>
+<span id="L586"><span class="lineNum">     586</span>              :       'pt': FollyMessages.ptBR,</span>
+<span id="L587"><span class="lineNum">     587</span>              :       'en': FollyMessages.en,</span>
+<span id="L588"><span class="lineNum">     588</span>              :     },</span>
+<span id="L589"><span class="lineNum">     589</span>              :   });</span>
+<span id="L590"><span class="lineNum">     590</span>              : </span>
+<span id="L591"><span class="lineNum">     591</span> <span class="tlaGNC">          15 :   @override</span></span>
+<span id="L592"><span class="lineNum">     592</span>              :   bool isSupported(Locale locale) =&gt; true;</span>
+<span id="L593"><span class="lineNum">     593</span>              : </span>
+<span id="L594"><span class="lineNum">     594</span> <span class="tlaGNC">          15 :   @override</span></span>
+<span id="L595"><span class="lineNum">     595</span>              :   Future&lt;FollyMessages&gt; load(Locale locale) {</span>
+<span id="L596"><span class="lineNum">     596</span>              :     final FollyMessages loaded =</span>
+<span id="L597"><span class="lineNum">     597</span> <span class="tlaGNC">          45 :         messages[locale.languageCode] ?? FollyMessages.current;</span></span>
+<span id="L598"><span class="lineNum">     598</span>              : </span>
+<span id="L599"><span class="lineNum">     599</span>              :     FollyMessages.current = loaded;</span>
+<span id="L600"><span class="lineNum">     600</span> <span class="tlaGNC">          45 :     Intl.defaultLocale = Intl.canonicalizedLocale(locale.toString());</span></span>
+<span id="L601"><span class="lineNum">     601</span>              : </span>
+<span id="L602"><span class="lineNum">     602</span> <span class="tlaGNC">          15 :     return SynchronousFuture&lt;FollyMessages&gt;(loaded);</span></span>
+<span id="L603"><span class="lineNum">     603</span>              :   }</span>
+<span id="L604"><span class="lineNum">     604</span>              : </span>
+<span id="L605"><span class="lineNum">     605</span> <span class="tlaGNC">           5 :   @override</span></span>
+<span id="L606"><span class="lineNum">     606</span>              :   bool shouldReload(FollyMessagesDelegate old) =&gt;</span>
+<span id="L607"><span class="lineNum">     607</span> <span class="tlaGNC">          15 :       !mapEquals(messages, old.messages);</span></span>
+<span id="L608"><span class="lineNum">     608</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>
