@@ -20,13 +20,14 @@ env:
 
 jobs:
   # Branches of this repository already run on push, so their pull requests
-  # only add the platform builds; pull requests from forks run everything.
+  # to other branches skip the jobs below; pull requests to main and from forks
+  # run everything.
 
   ###########
   # Test CI #
   ###########
-  # Also on every pull request to main: it is the required check there, and a
-  # skipped run would count as passing.
+  # Test CI, Chrome Tests and Web Build also run on every pull request to main:
+  # they are required checks there, and a skipped run would count as passing.
   check:
     name: Test CI
     if: >-
@@ -80,6 +81,7 @@ jobs:
     name: Chrome Tests
     if: >-
       github.event_name == 'push' ||
+      github.base_ref == 'main' ||
       github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -114,6 +116,7 @@ jobs:
     name: Web Build
     if: >-
       github.event_name == 'push' ||
+      github.base_ref == 'main' ||
       github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15

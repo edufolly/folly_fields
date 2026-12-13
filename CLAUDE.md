@@ -33,7 +33,7 @@ Generators in `dev/` (run from the repo root):
 
 ## Release and CI
 
-- Work happens on `dev`; never push to `main` without the user asking. `test.yaml` runs on every push and pull request: format, analyze, tests on the VM and on Chrome, publish dry run and the web build. Pull requests to `main` also build the example for Android, Linux, Windows, iOS and macOS. The required check on `main` is the job named `Test CI`: keep that name.
+- Work happens on `dev`; never push to `main` without the user asking. `test.yaml` runs on every push and pull request: format, analyze, tests on the VM and on Chrome, publish dry run and the web build. Pull requests to `main` also build the example for Android, Linux, Windows, iOS and macOS. The required checks on `main` are the jobs named `Test CI`, `Chrome Tests` and `Web Build`: keep those names. Release tags `v*` are protected by a ruleset (no move or delete, admins bypass).
 - A push to `main` whose `pubspec.yaml` version is not on pub.dev yet runs `main.yml`: tests and builds, creates the `v<version>` tag, then dispatches `publish.yml` on that tag, which publishes to pub.dev through OIDC (no stored token; the `pub.dev` environment only accepts `v*` tags), and finally creates the GitHub release and deploys the example to GitHub Pages. Without a new version every job is skipped. Failed jobs can be re-run: the tag and the publication are skipped when they already exist.
 - A release means bumping `version` in both `pubspec.yaml` and `example/pubspec.yaml` and adding a `## [x.y.z] - YYYY-MM-DD` entry at the top of `CHANGELOG.md`.
 
