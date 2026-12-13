@@ -8,12 +8,6 @@ extension NullableStringExtension on String? {
   bool get isNullOrBlank => this?.trim().isEmpty ?? true;
 }
 
-bool isNullOrEmpty(String? it) => it.isNullOrEmpty;
-
-bool isBlank(String? it) => it.isBlank;
-
-bool isNullOrBlank(String? it) => it.isNullOrBlank;
-
 extension StringExtension on String {
   static final RegExp _nonAlphanumericSpace = RegExp(r'[^a-zA-Z0-9\s]');
   static final RegExp _nonAlphanumeric = RegExp('[^a-zA-Z0-9]');

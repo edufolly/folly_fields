@@ -1,7 +1,7 @@
 import 'package:folly_fields/controllers/date_time_editing_controller.dart';
 import 'package:folly_fields/extensions/date_time_extension.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
-import 'package:folly_fields/fields/date_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateTimeField

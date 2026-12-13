@@ -1,7 +1,7 @@
 import 'package:folly_fields/controllers/validator_editing_controller.dart';
 import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive.dart';
-import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/validators/abstract_validator.dart';
 import 'package:material_ui/material_ui.dart';

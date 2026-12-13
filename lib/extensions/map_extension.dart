@@ -1,3 +1,7 @@
-bool isNullOrEmpty(Map<dynamic, dynamic>? it) => it?.isEmpty ?? true;
+extension NullableMapExtension<K, V> on Map<K, V>? {
+  /// Whether this is null or has no entries.
+  bool get isNullOrEmpty => this?.isEmpty ?? true;
 
-bool isNotEmpty(Map<dynamic, dynamic>? it) => it?.isNotEmpty ?? false;
+  /// Whether this is not null and has entries.
+  bool get isNotNullOrEmpty => this?.isNotEmpty ?? false;
+}

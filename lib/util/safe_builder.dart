@@ -1,6 +1,6 @@
 // ignore_for_file: prefer-match-file-name
 import 'package:flutter/widgets.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 import 'package:folly_fields/widgets/error_message.dart';
 import 'package:folly_fields/widgets/waiting_message.dart';
 

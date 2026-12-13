@@ -1,6 +1,7 @@
 import 'package:folly_fields/controllers/dropdown_editing_controller.dart';
 import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 // TODO(edufolly): Review this class.

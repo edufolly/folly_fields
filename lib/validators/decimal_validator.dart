@@ -33,7 +33,9 @@ class DecimalValidator extends AbstractValidator<Decimal> {
   String? format(Decimal? decimal) {
     if (decimal == null) return null;
 
-    List<String> parts = decimal
+    final Decimal scaled = _rescale(decimal);
+
+    List<String> parts = scaled
         .toString()
         .replaceAll('.', '')
         .replaceAll('-', '')
@@ -52,11 +54,35 @@ class DecimalValidator extends AbstractValidator<Decimal> {
       parts.insert(pos, thousandSeparator);
     }
 
-    if (decimal.bigIntValue.isNegative) {
+    if (scaled.bigIntValue.isNegative) {
       parts.add('-');
     }
 
     return parts.reversed.join();
+  }
+
+  /// [decimal] with this validator's [precision], rounding half away from
+  /// zero when it has more digits.
+  Decimal _rescale(Decimal decimal) {
+    final int diff = precision - decimal.precision;
+    if (diff == 0) return decimal;
+
+    final BigInt value = decimal.bigIntValue;
+
+    if (diff > 0) {
+      return Decimal(
+        precision: precision,
+        bigIntValue: value * BigInt.from(10).pow(diff),
+      );
+    }
+
+    final BigInt divisor = BigInt.from(10).pow(-diff);
+    final BigInt rounded = (value.abs() + divisor ~/ BigInt.two) ~/ divisor;
+
+    return Decimal(
+      precision: precision,
+      bigIntValue: value.isNegative ? -rounded : rounded,
+    );
   }
 
   @override

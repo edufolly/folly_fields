@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/src/int_parser.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 
 class IntegerEditingController extends TextEditingController {
   IntegerEditingController({int? value})

@@ -106,4 +106,46 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     expect(find.text(DialogsTestApp.secondPage), findsOneWidget);
   });
+
+  testWidgets('can be created in initState without a message', (
+    WidgetTester tester,
+  ) async {
+    CircularWaiting? wait;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: _InitStateWaiting(onInit: (CircularWaiting w) => wait = w),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+
+    wait!.show();
+    await tester.pump();
+
+    expect(find.text('Aguarde...'), findsOneWidget);
+
+    wait!.close();
+    await tester.pumpAndSettle();
+  });
+}
+
+class _InitStateWaiting extends StatefulWidget {
+  final void Function(CircularWaiting wait) onInit;
+
+  const _InitStateWaiting({required this.onInit});
+
+  @override
+  State<_InitStateWaiting> createState() => _InitStateWaitingState();
+}
+
+class _InitStateWaitingState extends State<_InitStateWaiting> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit(CircularWaiting(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold();
 }

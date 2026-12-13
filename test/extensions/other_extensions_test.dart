@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folly_fields/extensions/iterable_enum_extension.dart';
-import 'package:folly_fields/extensions/list_extension.dart' as list;
-import 'package:folly_fields/extensions/map_extension.dart' as map;
-import 'package:folly_fields/extensions/scope_extension.dart' as scope;
+import 'package:folly_fields/extensions/list_extension.dart';
+import 'package:folly_fields/extensions/map_extension.dart';
+import 'package:folly_fields/extensions/string_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart' as scope;
 
 enum _Fruit { apple, banana }
 
@@ -49,22 +50,27 @@ void main() {
   });
 
   group('List and map helpers', () {
-    test('isNullOrEmpty and isNotEmpty', () {
-      const List<int>? none = null;
+    test('isNullOrEmpty and isNotNullOrEmpty', () {
+      const List<int>? noList = null;
+      const Map<int, int>? noMap = null;
+      const String? noString = null;
 
-      expect(none.isNullOrEmpty, isTrue);
+      expect(noList.isNullOrEmpty, isTrue);
       expect(<int>[].isNullOrEmpty, isTrue);
+      expect(<int>{}.isNullOrEmpty, isTrue);
       expect(<int>[1].isNullOrEmpty, isFalse);
+      expect(<int>[1].isNotNullOrEmpty, isTrue);
+      expect(noList.isNotNullOrEmpty, isFalse);
 
-      expect(list.isNullOrEmpty(null), isTrue);
-      expect(list.isNullOrEmpty(<int>{}), isTrue);
-      expect(list.isNotEmpty(<int>[1]), isTrue);
-      expect(list.isNotEmpty(null), isFalse);
+      expect(noMap.isNullOrEmpty, isTrue);
+      expect(<int, int>{}.isNullOrEmpty, isTrue);
+      expect(<int, int>{1: 1}.isNotNullOrEmpty, isTrue);
+      expect(noMap.isNotNullOrEmpty, isFalse);
 
-      expect(map.isNullOrEmpty(null), isTrue);
-      expect(map.isNullOrEmpty(<int, int>{}), isTrue);
-      expect(map.isNotEmpty(<int, int>{1: 1}), isTrue);
-      expect(map.isNotEmpty(null), isFalse);
+      expect(noString.isNullOrEmpty, isTrue);
+      expect(''.isNullOrEmpty, isTrue);
+      expect(' '.isNullOrBlank, isTrue);
+      expect('a'.isNullOrBlank, isFalse);
     });
 
     test('intersperse', () {

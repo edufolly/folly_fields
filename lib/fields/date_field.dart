@@ -1,5 +1,6 @@
 import 'package:folly_fields/controllers/date_editing_controller.dart';
 import 'package:folly_fields/fields/base_stateful_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateField extends BaseStatefulField<DateTime, DateEditingController> {
@@ -87,11 +88,4 @@ class DateField extends BaseStatefulField<DateTime, DateEditingController> {
       initialDatePickerMode: initialDatePickerMode,
     );
   }
-}
-
-/// [value] limited to the range from [first] to [last].
-DateTime clampDate(DateTime value, DateTime first, DateTime last) {
-  if (value.isBefore(first)) return first;
-  if (value.isAfter(last)) return last;
-  return value;
 }

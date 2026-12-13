@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/ipv4_address.dart';
 import 'package:folly_fields/util/mask_text_input_formatter.dart';

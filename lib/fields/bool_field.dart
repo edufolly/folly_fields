@@ -1,5 +1,6 @@
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/responsive/responsive_form_field.dart';
+import 'package:folly_fields/src/field_helpers.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BoolField extends ResponsiveFormField<bool> {

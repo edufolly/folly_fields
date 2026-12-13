@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
 import 'package:folly_fields/fields/folly_input_decoration.dart';
 import 'package:folly_fields/responsive/responsive.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -190,7 +190,7 @@ class _PasswordToggleFieldState extends State<PasswordVisibleField> {
       (widget.emptyIsNull && value.isEmpty) ? null : value;
 
   String? _internalValidator(String? value) {
-    if (isNullOrBlank(value)) {
+    if (value.isNullOrBlank) {
       return widget.required ? FollyMessages.current.fieldRequired : null;
     }
 

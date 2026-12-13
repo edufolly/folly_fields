@@ -1,4 +1,3 @@
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/fields/all_fields.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:folly_fields/util/safe_builder.dart';
@@ -557,7 +556,7 @@ class MyHomePageState extends State<MyHomePage> {
                                         String
                                       >(
                                         selection: [
-                                          if (isNotNull(value))
+                                          if (value != null)
                                             FontAwesomeModel(
                                               id: IconHelper.iconName(value),
                                               iconData: value,
@@ -675,7 +674,9 @@ class MyHomePageState extends State<MyHomePage> {
                             getTitle: (_, model, {required enabled}) =>
                                 Text(model.text ?? ''),
                             getSubtitle: (_, model, {required enabled}) =>
-                                model.document?.let(Text.new),
+                                model.document == null
+                                ? null
+                                : Text(model.document!),
                             addButtonOnTap: (context, data) async =>
                                 List.of(data)..add(
                                   ExampleModel.generate(

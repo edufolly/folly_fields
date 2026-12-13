@@ -3,6 +3,8 @@ import 'package:folly_fields/util/decimal.dart';
 import 'package:folly_fields/validators/decimal_validator.dart';
 
 void main() {
+  _formatWithOtherPrecision();
+
   group('DecimalValidator parse', () {
     Map<String?, Decimal?> parseTests = <String?, Decimal?>{
       /// Zero
@@ -264,5 +266,33 @@ void main() {
   group('NewDecimalValidator Coverage', () {
     DecimalValidator validator = DecimalValidator(4);
     test('keyboard', () => expect(validator.keyboard, isNotNull));
+  });
+}
+
+void _formatWithOtherPrecision() {
+  group('DecimalValidator format with another precision', () {
+    final Map<Decimal, String> tests = <Decimal, String>{
+      Decimal(precision: 2, bigIntValue: BigInt.from(12345)): '123,4500',
+      Decimal(precision: 3, bigIntValue: BigInt.from(1500)): '1,5000',
+      Decimal(precision: 6, bigIntValue: BigInt.from(1234567)): '1,2346',
+      Decimal(precision: 6, bigIntValue: BigInt.from(-1234549)): '-1,2345',
+      Decimal(precision: 0, bigIntValue: BigInt.from(12345)): '12.345,0000',
+    };
+
+    final DecimalValidator validator = DecimalValidator(4);
+
+    for (final MapEntry<Decimal, String> input in tests.entries) {
+      test('Testing: ${input.key} (precision ${input.key.precision})', () {
+        expect(validator.format(input.key), input.value);
+      });
+    }
+
+    test('Precision 0 validator rounds to an integer', () {
+      expect(
+        DecimalValidator(0)
+            .format(Decimal(precision: 2, bigIntValue: BigInt.from(123450))),
+        '1.235',
+      );
+    });
   });
 }

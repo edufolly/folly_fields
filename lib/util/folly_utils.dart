@@ -1,6 +1,6 @@
 import 'package:folly_fields/extensions/date_time_extension.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:folly_fields/extensions/string_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 import 'package:folly_fields/util/folly_messages.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class FollyUtils {
   // TODO(edufolly): Move to StringExtension.
   static String? validDate(String? value) {
-    if (isNullOrBlank(value)) return FollyMessages.current.dateRequired;
+    if (value.isNullOrBlank) return FollyMessages.current.dateRequired;
 
     List<String> parts = value!.split('/');
 

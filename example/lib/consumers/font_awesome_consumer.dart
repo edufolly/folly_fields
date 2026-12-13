@@ -12,7 +12,7 @@ class FontAwesomeConsumer {
     String? search,
   ) async {
     final start = page * size;
-    if (isNullOrBlank(search)) {
+    if (search.isNullOrBlank) {
       return _transform(start, size, IconHelper.unique.entries.toList());
     }
 

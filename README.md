@@ -84,7 +84,7 @@ instead of `package:flutter/material.dart`, and register the FollyFields
 messages in your `MaterialApp`:
 
 ```dart
-import 'package:folly_fields/util/folly_messages.dart';
+import 'package:folly_fields/folly_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MyApp());
@@ -115,10 +115,11 @@ class MyApp extends StatelessWidget {
 ### Fields in a form
 
 Every field works inside a `Form`, with `validator` and `onSaved` as usual.
-Import a single field or all of them at once:
+`package:folly_fields/folly_fields.dart` exports the whole public API. You can
+also import a single file, such as `package:folly_fields/fields/cpf_field.dart`.
 
 ```dart
-import 'package:folly_fields/fields/all_fields.dart';
+import 'package:folly_fields/folly_fields.dart';
 
 Form(
   key: _formKey,
@@ -153,8 +154,7 @@ Form(
 downward, both ending at `sizeMedium`, which defaults to 12 (full width).
 
 ```dart
-import 'package:folly_fields/responsive/responsive.dart';
-import 'package:folly_fields/responsive/responsive_grid.dart';
+import 'package:folly_fields/folly_fields.dart';
 
 ResponsiveGrid(
   children: <Responsive>[
@@ -170,7 +170,7 @@ ResponsiveGrid(
 The validators behind the fields can be used anywhere:
 
 ```dart
-import 'package:folly_fields/validators/cpf_validator.dart';
+import 'package:folly_fields/folly_fields.dart';
 
 final CpfValidator cpf = CpfValidator();
 

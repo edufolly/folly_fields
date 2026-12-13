@@ -1,10 +1,10 @@
-extension NullableListExtension<T> on List<T>? {
+extension NullableIterableExtension<T> on Iterable<T>? {
+  /// Whether this is null or has no elements.
   bool get isNullOrEmpty => this?.isEmpty ?? true;
+
+  /// Whether this is not null and has elements.
+  bool get isNotNullOrEmpty => this?.isNotEmpty ?? false;
 }
-
-bool isNullOrEmpty(Iterable<dynamic>? it) => it?.isEmpty ?? true;
-
-bool isNotEmpty(Iterable<dynamic>? it) => it?.isNotEmpty ?? false;
 
 extension ListExtension<T> on List<T> {
   /// A new list with [item] between every two elements.

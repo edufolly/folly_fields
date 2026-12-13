@@ -1,4 +1,3 @@
-import 'package:folly_fields/extensions/scope_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BottomSheetHeader extends StatelessWidget {
@@ -19,7 +18,7 @@ class BottomSheetHeader extends StatelessWidget {
       padding: padding,
       child: Row(
         children: <Widget>[
-          if (isNotNull(iconData))
+          if (iconData != null)
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: Icon(

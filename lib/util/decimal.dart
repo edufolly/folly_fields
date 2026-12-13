@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:folly_fields/extensions/scope_extension.dart';
+import 'package:folly_fields/src/scope_extension.dart';
 
 /// A decimal number with a fixed [precision] (digits after the point).
 ///

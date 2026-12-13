@@ -9,7 +9,7 @@ class CircularWaiting {
   final StreamController<Map<String, dynamic>> _streamController =
       StreamController<Map<String, dynamic>>();
 
-  String message;
+  String? _message;
   String? subtitle;
   double? value;
 
@@ -21,12 +21,18 @@ class CircularWaiting {
   CircularWaiting(
     this.context, {
     this.barrierDismissible = false,
-    String? message,
+    this._message,
     this.subtitle,
-  }) : message = message ?? FollyMessages.of(context).waiting {
+  }) {
     _closeable = barrierDismissible;
     _send();
   }
+
+  /// The text under the spinner. Without one, [FollyMessages.waiting], read
+  /// when the dialog shows, so the constructor may run in `initState`.
+  String get message => _message ?? FollyMessages.of(context).waiting;
+
+  set message(String value) => _message = value;
 
   void show() {
     if (_show) return;
@@ -61,7 +67,7 @@ class CircularWaiting {
                     double? dbl;
 
                     if (snapshot.hasData) {
-                      msg = snapshot.data!['message'] as String;
+                      msg = snapshot.data!['message'] as String? ?? message;
                       sub = snapshot.data!['subtitle'] as String?;
                       dbl = snapshot.data!['value'] as double?;
                     }
@@ -137,7 +143,7 @@ class CircularWaiting {
   void _send() {
     if (!_streamController.isClosed) {
       _streamController.add(<String, dynamic>{
-        'message': message,
+        'message': _message,
         'subtitle': subtitle,
         'value': value,
       });

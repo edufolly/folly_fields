@@ -33,7 +33,8 @@ Generators in `dev/` (run from the repo root):
 
 ## Release and CI
 
-- Pushing to `main` publishes to pub.dev automatically when `pubspec.yaml` has a version that has no GitHub release yet, then tags, creates the release, builds Windows/Linux/AppImage artifacts and deploys the example to GitHub Pages. Work happens on `dev`; never push to `main` without the user asking.
+- Work happens on `dev`; never push to `main` without the user asking. `test.yaml` runs on every push and pull request: format, analyze, tests on the VM and on Chrome, publish dry run and the web build. Pull requests to `main` also build the example for Android, Linux, Windows, iOS and macOS. The required check on `main` is the job named `Test CI`: keep that name.
+- A push to `main` whose `pubspec.yaml` version is not on pub.dev yet runs `main.yml`: tests and builds, creates the `v<version>` tag, then dispatches `publish.yml` on that tag, which publishes to pub.dev through OIDC (no stored token; the `pub.dev` environment only accepts `v*` tags), and finally creates the GitHub release and deploys the example to GitHub Pages. Without a new version every job is skipped. Failed jobs can be re-run: the tag and the publication are skipped when they already exist.
 - A release means bumping `version` in both `pubspec.yaml` and `example/pubspec.yaml` and adding a `## [x.y.z] - YYYY-MM-DD` entry at the top of `CHANGELOG.md`.
 
 ## Material comes from `material_ui`, not the SDK
@@ -71,7 +72,7 @@ They come in three families:
 2. `BaseStatefulField<T, C extends ValidatorEditingController<T?>>`: typed text fields with a suffix button. Subclasses implement `createController` and `selectData` (which opens a picker: `DateField`, `TimeField`, `DateTimeField`, `ColorField`...).
 3. `ResponsiveFormField<T>` (a `FormField`): non-text fields such as `BoolField`, `DropdownField`, `ChoiceChipField`, `IconDataField` and `ListField`.
 
-Every field constructor forwards a long list of `super.` parameters; when adding one to a base class, add it to each subclass too. `fields/all_fields.dart` exports the fields; there is no package-level barrel, so code imports files directly (`package:folly_fields/fields/cpf_field.dart`).
+Every field constructor forwards a long list of `super.` parameters; when adding one to a base class, add it to each subclass too. `lib/folly_fields.dart` is the barrel with the whole public API (`fields/all_fields.dart` exports the fields); a new public file must be exported there, and `test/folly_fields_test.dart` checks the barrel has no name clashes. Code inside the package imports files directly. Internal helpers live in `lib/src/` and are not exported: `scope_extension.dart` (`let`, `also`, `takeIf`, `isNull`...) and `field_helpers.dart` (`requiredValidator`, `swapNotifier`, `clampDate`). Null/empty checks are extension getters (`isNullOrEmpty`, `isNotNullOrEmpty`, `isNullOrBlank`) on `String?`, `Iterable?` and `Map?`, not top-level functions.
 
 **Responsive layout** (`lib/responsive/`): fields and helpers mix in `Responsive`, which exposes `sizeExtraSmall` ... `sizeExtraLarge` (columns out of 12, each falling back to the next size) and `minHeight`. `ResponsiveGrid` / `ResponsiveBuilder` lay children out by the current breakpoint. New widgets meant for a grid extend `ResponsiveStateless` / `ResponsiveStateful` or `ResponsiveFormField` and forward the size parameters.
 

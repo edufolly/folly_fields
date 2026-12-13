@@ -39,6 +39,7 @@ class CreditCardExpirationValidator extends AbstractStringValidator {
 
     yearNum += 2000;
 
-    return DateTime(yearNum, monthNum).isAfter(DateTime.now().monthFirstDay);
+    // A card is valid until the end of its expiration month.
+    return !DateTime(yearNum, monthNum).isBefore(DateTime.now().monthFirstDay);
   }
 }
