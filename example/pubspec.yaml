@@ -30,7 +30,7 @@ dependencies:
   http: 1.7.0
 
   # https://pub.dev/packages/material_ui
-  material_ui: 1.13.0
+  material_ui: 1.14.0
 
   # https://pub.dev/packages/url_launcher
   url_launcher: 6.3.3
